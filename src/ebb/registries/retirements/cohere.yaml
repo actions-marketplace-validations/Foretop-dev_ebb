@@ -1,0 +1,33 @@
+# Cohere model retirements.
+#
+# Source of truth: https://docs.cohere.com/docs/deprecations
+
+- canonical_id: c4ai-aya-expanse-8b
+  provider: cohere
+  shutdown_at: 2026-04-04
+  source_url: https://docs.cohere.com/docs/deprecations
+  verified_at: 2026-08-24
+
+- canonical_id: c4ai-aya-vision-8b
+  provider: cohere
+  shutdown_at: 2026-04-04
+  source_url: https://docs.cohere.com/docs/deprecations
+  verified_at: 2026-08-24
+
+- canonical_id: embed-english-light-v2.0
+  provider: cohere
+  shutdown_at: 2026-04-04
+  source_url: https://docs.cohere.com/docs/deprecations
+  verified_at: 2026-08-24
+
+- canonical_id: embed-english-v2.0
+  provider: cohere
+  shutdown_at: 2026-04-04
+  source_url: https://docs.cohere.com/docs/deprecations
+  verified_at: 2026-08-24
+
+- canonical_id: embed-multilingual-v2.0
+  provider: cohere
+  shutdown_at: 2026-04-04
+  source_url: https://docs.cohere.com/docs/deprecations
+  verified_at: 2026-08-24

@@ -1,58 +1,18 @@
 import subprocess
 from pathlib import Path
 
-from ebb.owner import find_owner, owner_via_git_blame, owners_from_codeowners
+from ebb.owner import find_owner, owner_via_git_blame
+
+# owners_from_codeowners' own CODEOWNERS-parsing tests moved to
+# packages/keel/tests/unit/test_owner.py (H7) — it's a re-export here now (ebb/owner.py). What
+# stays worth testing in ebb specifically is the git-blame fallback and find_owner's own
+# CODEOWNERS-vs-blame precedence, neither of which keel knows about.
 
 
 def write(path: Path, content: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content)
     return path
-
-
-def test_returns_none_when_no_codeowners_file_exists(tmp_path: Path) -> None:
-    write(tmp_path / "app.py", "x = 1\n")
-    assert owners_from_codeowners(tmp_path / "app.py", tmp_path) is None
-
-
-def test_matches_a_simple_pattern(tmp_path: Path) -> None:
-    write(tmp_path / "CODEOWNERS", "*.py @python-team\n")
-    write(tmp_path / "app.py", "x = 1\n")
-    assert owners_from_codeowners(tmp_path / "app.py", tmp_path) == ["@python-team"]
-
-
-def test_supports_multiple_owners_on_one_rule(tmp_path: Path) -> None:
-    write(tmp_path / "CODEOWNERS", "*.py @owner-one @owner-two\n")
-    write(tmp_path / "app.py", "x = 1\n")
-    assert owners_from_codeowners(tmp_path / "app.py", tmp_path) == ["@owner-one", "@owner-two"]
-
-
-def test_later_rule_wins_over_an_earlier_broader_one(tmp_path: Path) -> None:
-    write(
-        tmp_path / "CODEOWNERS",
-        "*.py @python-team\napps/ebb/*.py @ebb-team\n",
-    )
-    write(tmp_path / "apps" / "ebb" / "cli.py", "x = 1\n")
-    owners = owners_from_codeowners(tmp_path / "apps" / "ebb" / "cli.py", tmp_path)
-    assert owners == ["@ebb-team"]
-
-
-def test_comments_and_blank_lines_are_ignored(tmp_path: Path) -> None:
-    write(tmp_path / "CODEOWNERS", "# a comment\n\n*.py @python-team\n")
-    write(tmp_path / "app.py", "x = 1\n")
-    assert owners_from_codeowners(tmp_path / "app.py", tmp_path) == ["@python-team"]
-
-
-def test_finds_codeowners_under_dot_github(tmp_path: Path) -> None:
-    write(tmp_path / ".github" / "CODEOWNERS", "*.py @python-team\n")
-    write(tmp_path / "app.py", "x = 1\n")
-    assert owners_from_codeowners(tmp_path / "app.py", tmp_path) == ["@python-team"]
-
-
-def test_a_file_with_no_matching_rule_returns_none(tmp_path: Path) -> None:
-    write(tmp_path / "CODEOWNERS", "*.ts @web-team\n")
-    write(tmp_path / "app.py", "x = 1\n")
-    assert owners_from_codeowners(tmp_path / "app.py", tmp_path) is None
 
 
 def _init_git_repo_with_one_commit(

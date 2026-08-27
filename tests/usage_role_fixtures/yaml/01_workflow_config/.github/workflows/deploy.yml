@@ -1,0 +1,3 @@
+name: deploy
+env:
+  MODEL: gpt-4o

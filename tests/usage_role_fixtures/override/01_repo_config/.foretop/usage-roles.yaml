@@ -1,0 +1,2 @@
+- path: "internal_tools/*.py"
+  usage_role: invocation

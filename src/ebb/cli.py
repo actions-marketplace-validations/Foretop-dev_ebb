@@ -1,8 +1,13 @@
 import sys
+from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 
 import typer
+from keel.gate import GateFetchError, gate_identities, maybe_fetch_gate, summarize
+from keel.render.triage_json import render_triage_json
+from keel.report import ReportError, maybe_report
+from keel.triage import TriageResult
 from rich.console import Console
 
 from ebb.brand import BRAND
@@ -14,8 +19,9 @@ from ebb.render.json_renderer import render_json
 from ebb.render.markdown import render_markdown
 from ebb.render.sarif import render_sarif
 from ebb.render.terminal import render_terminal
+from ebb.triage import build_triage
 
-_FORMATS = ("table", "markdown", "json", "sarif", "annotations")
+_FORMATS = ("table", "markdown", "json", "sarif", "annotations", "triage-json")
 
 app = typer.Typer(
     name="ebb", help=f"{BRAND} ebb — find model identifiers before a provider retires them."
@@ -49,7 +55,7 @@ def _default_registry_dir() -> Path:
     return Path(str(resources.files("ebb") / "registries" / "retirements"))
 
 
-def _render(findings: list[Finding], fmt: str) -> str:
+def _render(findings: list[Finding], fmt: str, *, triage: TriageResult | None = None) -> str:
     if fmt == "table":
         return render_terminal(findings, no_color=not sys.stdout.isatty())
     if fmt == "markdown":
@@ -62,6 +68,9 @@ def _render(findings: list[Finding], fmt: str) -> str:
         return json.dumps(render_sarif(findings), indent=2, sort_keys=True)
     if fmt == "annotations":
         return render_annotations(findings)
+    if fmt == "triage-json":
+        assert triage is not None  # guaranteed by the fmt == "triage-json" caller-side guard
+        return render_triage_json(triage)
     raise ValueError(f"unknown format: {fmt!r}")
 
 
@@ -69,7 +78,9 @@ def _render(findings: list[Finding], fmt: str) -> str:
 def scan(
     path: Path = typer.Argument(Path("."), help="Repository path to scan."),  # noqa: B008
     fmt: str = typer.Option(
-        "table", "--format", help="Output format: table, markdown, json, sarif, or annotations."
+        "table",
+        "--format",
+        help="Output format: table, markdown, json, sarif, annotations, or triage-json.",
     ),
     registry_dir: Path | None = typer.Option(  # noqa: B008
         None,
@@ -81,6 +92,20 @@ def scan(
         "--fail-on",
         help="Exit 1 if any finding's severity is at or above this level "
         "(info, low, medium, high, critical). Unset: always exit 0.",
+    ),
+    report: bool = typer.Option(
+        False,
+        "--report",
+        help="Send this run's findings to the hub (FORETOP_TOKEN required). Off by default. "
+        "Always prints the exact payload before sending — findings are metadata only, "
+        "never your source.",
+    ),
+    gate: bool = typer.Option(
+        False,
+        "--gate",
+        help="Fetch the org's baseline/suppressions from the hub (FORETOP_TOKEN required) and "
+        "exclude matching findings from --fail-on's decision. Off by default; a no-op unless "
+        "--fail-on is also given.",
     ),
 ) -> None:
     """Scan a repository for model references and report their retirement status.
@@ -112,9 +137,40 @@ def scan(
         raise typer.Exit(code=2) from exc
 
     findings = build_findings(path.resolve(), registry)
-    print(_render(findings, fmt))
+    # Computed lazily, shared between --format triage-json and --report: build_triage is not
+    # free (classify_usage_role re-reads and re-parses every matched source file), so a plain
+    # scan with neither flag must never pay for it, and giving both flags at once must not pay
+    # for it twice.
+    triage = (
+        build_triage(findings, registry=registry, repo_root=path.resolve())
+        if fmt == "triage-json" or report
+        else None
+    )
+    print(_render(findings, fmt, triage=triage))
+
+    try:
+        maybe_report(enabled=report, product="ebb", path=path, findings=findings, triage=triage)
+    except ReportError as exc:
+        error_console.print(str(exc))
+        raise typer.Exit(code=2) from exc
 
     if threshold is not None:
         threshold_rank = _SEVERITY_ORDER.index(threshold)
-        if any(_SEVERITY_ORDER.index(f.severity) >= threshold_rank for f in findings):
+        candidates = {
+            f.identity for f in findings if _SEVERITY_ORDER.index(f.severity) >= threshold_rank
+        }
+        # --gate is a no-op both when unset and when there's nothing --fail-on would flag
+        # anyway — no network call in either case, matching --report's own offline-by-default
+        # posture (MARKETING_BRIEF.md: "runs offline, no account").
+        if gate and candidates:
+            try:
+                gate_response = maybe_fetch_gate(enabled=True)
+            except GateFetchError as exc:
+                error_console.print(str(exc))
+                raise typer.Exit(code=2) from exc
+            assert gate_response is not None  # enabled=True always returns a GateResponse
+            result = gate_identities(candidates, gate_response, today=datetime.now(UTC).date())
+            print(summarize(result))
+            candidates -= result.excluded
+        if candidates:
             raise typer.Exit(code=1)

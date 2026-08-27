@@ -141,11 +141,11 @@ def test_empty_file_yields_no_entries(tmp_path: Path) -> None:
 
 def test_the_real_registry_files_all_load_and_pass_validation() -> None:
     paths = sorted(REAL_REGISTRY_DIR.glob("*.yaml"))
-    assert len(paths) == 3, "expected openai.yaml, anthropic.yaml, google.yaml"
+    assert len(paths) == 5, "expected openai, anthropic, google, bedrock, cohere .yaml"
 
-    registry = load_registry(paths, today=date(2026, 8, 12))
+    registry = load_registry(paths, today=date(2026, 8, 24))
 
     assert len(registry.entries) > 0
     for entry in registry.entries:
         assert entry.source_url.startswith("https://")
-        assert entry.verified_at <= date(2026, 8, 12)
+        assert entry.verified_at <= date(2026, 8, 24)

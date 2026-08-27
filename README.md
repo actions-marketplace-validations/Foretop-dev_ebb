@@ -22,7 +22,7 @@ codes). `ebb scan --help` lists everything.
 ## Use it as a GitHub Action
 
 ```yaml
-- uses: nclsmitchell/ebb@main
+- uses: foretop-dev/ebb@main
   with:
     fail-on: critical # info | low | medium | high | critical; empty string = report-only
 ```
@@ -34,7 +34,7 @@ comment by an HTML marker and edits it — never posts a second one on repeat pu
 ## License
 
 Apache-2.0. This file tracks build status below; the source-of-truth product spec lives in the
-private monorepo this is mirrored from (see `scripts/sync-ebb-mirror.sh` there).
+private monorepo this is mirrored from (see `scripts/sync-mirror.sh` there).
 
 ## Status
 
@@ -122,8 +122,16 @@ snapshot-suffix stripping has the same failure mode `canonicalize()` already ref
 and blind-stripping would break their resolution) — it needs the same care as that decision,
 not a quick patch bolted onto Session 8's actual scope.
 
-`packages/keel` does not exist yet and ebb does not depend on it — see SUITE_ARCHITECTURE.md §8.
-Shared code is extracted in Session 10, against ebb and telltale together, not guessed at now.
+**Session 10 (the extraction session):** `packages/keel` now exists. `src/ebb/walk.py`'s
+gitignore-aware file walker (`is_binary`/`iter_files`/the gitignore matching) turned out to be
+byte-identical to the copy telltale had made of it in Session 9, so it moved to
+`keel.collect.walk` — the first and, for now, only thing in `keel`. `src/ebb/walk.py` now
+imports it and keeps only `scan_repo`, ebb's own detector-dispatch logic. This is deliberately
+the *only* extraction so far (SUITE_ARCHITECTURE.md §8's "premature platformisation" warning);
+`packages/keel/README.md` has the full identical-vs-similar reasoning, including a real
+packaging gap it left behind: `apps/ebb`'s public mirror (Session 8, `foretop-dev/ebb`) isn't
+yet updated to vendor or depend on `keel`, so it must not be re-synced and republished until
+that's resolved.
 
 **The accuracy floor (Session 7):** `tests/golden/` holds 30 hand-labelled repository fixtures,
 3–5 per detector, covering all 8 detectors (`python`, `typescript`, `yaml`, `json`, `toml`,

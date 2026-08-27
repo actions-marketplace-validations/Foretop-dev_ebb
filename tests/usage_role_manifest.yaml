@@ -1,0 +1,140 @@
+# Hand-labelled ground truth for the usage-role classifier corpus under
+# tests/usage_role_fixtures/. Same discipline as tests/golden_manifest.yaml (a sibling, kept
+# outside the fixture tree itself for the same reason: a literal "gpt-4o" string in this file
+# would otherwise be picked up by ebb's own detector as a spurious extra match were this file
+# to live inside the scanned tree). `path` is relative to tests/usage_role_fixtures/.
+#
+# Two fixture groups are deliberately NOT listed here and are covered by dedicated unit tests
+# instead of this corpus-scored one: `notebook/` (a notebook's detected line numbers are
+# cell-relative, not file-relative — the same (path, line) key this manifest uses for every
+# other format doesn't mean the same thing there) and `override/` (its expected classification
+# depends on a `.foretop/usage-roles.yaml` file being present, which is the thing under test,
+# not incidental fixture noise).
+
+- path: python/01_docstring_example/app.py
+  line: 5
+  matched_text: claude-3-haiku-20240307
+  usage_role: documentation
+  confidence: certain
+- path: python/02_invocation/app.py
+  line: 5
+  matched_text: gpt-4o-mini
+  usage_role: invocation
+  confidence: probable
+- path: python/03_catalog/app.py
+  line: 2
+  matched_text: gpt-4o
+  usage_role: catalog
+  confidence: probable
+- path: python/03_catalog/app.py
+  line: 3
+  matched_text: gpt-4o-mini
+  usage_role: catalog
+  confidence: probable
+- path: python/04_historical_pricing/app.py
+  line: 2
+  matched_text: gpt-4-turbo-2024-04-09
+  usage_role: historical_catalog
+  confidence: probable
+- path: python/05_configuration_default/app.py
+  line: 1
+  matched_text: gpt-4o
+  usage_role: configuration
+  confidence: probable
+- path: python/05_configuration_default/app.py
+  line: 4
+  matched_text: gpt-4o-mini
+  usage_role: configuration
+  confidence: probable
+- path: python/06_bare_ambiguous/app.py
+  line: 1
+  matched_text: gpt-4o
+  usage_role: configuration
+  confidence: ambiguous
+- path: python/07_comment/app.py
+  line: 1
+  matched_text: gpt-4o
+  usage_role: documentation
+  confidence: probable
+
+- path: typescript/01_invocation/client.ts
+  line: 7
+  matched_text: gpt-4o-mini
+  usage_role: invocation
+  confidence: probable
+- path: typescript/02_catalog/models.ts
+  line: 1
+  matched_text: gpt-4o
+  usage_role: catalog
+  confidence: probable
+- path: typescript/02_catalog/models.ts
+  line: 1
+  matched_text: gpt-4o-mini
+  usage_role: catalog
+  confidence: probable
+- path: typescript/03_unknown/misc.ts
+  line: 1
+  matched_text: gpt-4o
+  usage_role: unknown
+  confidence: ambiguous
+
+- path: json/01_catalog/config.json
+  line: 2
+  matched_text: gpt-4o
+  usage_role: catalog
+  confidence: probable
+- path: json/01_catalog/config.json
+  line: 2
+  matched_text: gpt-4o-mini
+  usage_role: catalog
+  confidence: probable
+- path: json/02_ambiguous/data.json
+  line: 2
+  matched_text: gpt-4o
+  usage_role: configuration
+  confidence: ambiguous
+
+- path: yaml/01_workflow_config/.github/workflows/deploy.yml
+  line: 3
+  matched_text: gpt-4o
+  usage_role: configuration
+  confidence: probable
+
+- path: toml/01_catalog/pyproject.toml
+  line: 2
+  matched_text: gpt-4o
+  usage_role: catalog
+  confidence: probable
+- path: toml/01_catalog/pyproject.toml
+  line: 2
+  matched_text: gpt-4o-mini
+  usage_role: catalog
+  confidence: probable
+
+- path: dockerfile/01_env/Dockerfile
+  line: 2
+  matched_text: gpt-4o
+  usage_role: configuration
+  confidence: probable
+
+- path: terraform/01_variable_default/main.tf
+  line: 3
+  matched_text: gpt-4o
+  usage_role: configuration
+  confidence: probable
+
+- path: path_rules/tests/nested/test_client.py
+  line: 2
+  matched_text: gpt-4o
+  usage_role: test_fixture
+  confidence: certain
+- path: path_rules/vendor/sdk/models.py
+  line: 1
+  matched_text: gpt-4o
+  usage_role: generated_vendor
+  confidence: certain
+- path: path_rules/examples/quickstart.py
+  line: 1
+  matched_text: gpt-4o
+  usage_role: documentation
+  confidence: certain

@@ -12,6 +12,10 @@ dependencies = [
     "pathspec>=0.12",
     "pydantic>=2.9",
     "pyyaml>=6.0",
+    # keel.report's/keel.gate's own dependency (--report, --gate) — a real gap found
+    # consolidating the four sync scripts into scripts/sync-mirror.sh: neither module had ever
+    # been vendored before, despite apps/ebb/src/ebb/cli.py importing both since H1/H6/H8.
+    "httpx>=0.28",
 ]
 
 [project.scripts]
@@ -27,28 +31,24 @@ dev = [
     "types-pyyaml>=6.0",
     "hypothesis>=6.115",
     "jsonschema>=4.23",
-    # Needed standalone (the public mirror has no parent workspace to pull these from) — in
-    # the monorepo, the root pyproject.toml's dev group already provides both, so this is a
-    # harmless duplicate there, same reasoning as the [tool.ruff]/[tool.mypy] sections below.
     "mypy>=2.3.0",
     "ruff>=0.16.2",
 ]
 
+# No [tool.uv.sources]/foretop-keel here, unlike the monorepo's own copy of this file — this is
+# the mirror-specific pyproject.toml (scripts/sync-mirror.sh copies this file instead of
+# apps/ebb/pyproject.toml). keel.collect.walk is vendored as a real sibling package at src/
+# keel/ instead — no published foretop-keel PyPI package exists yet (NEXT_STEPS.md Track A
+# item 6 reserves that name for later). module-name as a list is real, supported uv_build
+# syntax for a project whose wheel contains more than one top-level package — verified live
+# against uv's own build-backend docs this session, not guessed.
 [tool.uv.build-backend]
-module-name = "ebb"
+module-name = ["ebb", "keel"]
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
 build-backend = "uv_build"
 
-# Duplicated from the monorepo root pyproject.toml, not inherited from it: ruff/mypy resolve
-# config from the *nearest* pyproject.toml containing a [tool.ruff]/[tool.mypy] table, so once
-# this section exists here it becomes authoritative for everything under apps/ebb/ regardless
-# of the root's own settings — hence "duplicated to stay identical" rather than left absent
-# and implicitly inherited. Needed standalone too: scripts/sync-ebb-mirror.sh copies this file
-# verbatim into the public mirror (nclsmitchell/ebb), which has no parent pyproject.toml to
-# inherit from at all. Keep these values equal to the root's [tool.ruff]/[tool.mypy]/
-# [tool.pytest.ini_options] by hand if either changes.
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -62,7 +62,13 @@ select = ["E", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "TCH", "RUF"]
 # finds apps/ebb/src/ebb as first-party on its own; from *this* file, standalone (the public
 # mirror), it doesn't reliably do the same, silently reclassifying `from ebb...` imports as
 # third-party and reordering them. Pin it so linting behaves identically in both places.
+# keel is pinned to known-third-party for the same reason apps/telltale's/charter's/lading's
+# own mirror pyproject.toml templates do: it's vendored as a sibling package under the same
+# src/ root as ebb itself, which ruff would otherwise auto-detect as first-party regardless of
+# known-first-party, demanding a reorder the sync script doesn't perform on the verbatim-copied
+# files.
 known-first-party = ["ebb"]
+known-third-party = ["keel"]
 
 [tool.mypy]
 strict = true

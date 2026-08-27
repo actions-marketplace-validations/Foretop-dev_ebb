@@ -1,0 +1,103 @@
+"""Direct unit tests for the two cases the corpus-scoring test in test_triage_role_corpus.py
+deliberately excludes (notebooks: cell-relative line numbers; overrides: the fixture's expected
+result depends on the thing under test being present), plus a few pure-function edge cases
+worth pinning down explicitly rather than only via the corpus.
+"""
+
+from pathlib import Path
+
+from ebb.finding import Confidence
+from ebb.triage_role import UsageRole, classify_usage_role
+
+FIXTURES_DIR = (Path(__file__).resolve().parents[1] / "usage_role_fixtures").resolve()
+
+
+def test_notebooks_are_always_unknown_never_guessed() -> None:
+    """detect/notebook.py's own line numbers are cell-relative, not file-relative — re-opening
+    the real .ipynb and indexing into it by that line would silently grab the wrong text (or
+    crash). Guessing here would be exactly the fabrication this whole redesign exists to stop,
+    so notebooks are unconditionally unknown, regardless of what the match text looks like."""
+    role, confidence = classify_usage_role(
+        repo_root=FIXTURES_DIR / "notebook" / "01_always_unknown",
+        source_uri="demo.ipynb",
+        line=1,  # a real code cell, containing a real ChatOpenAI(model=...) call — irrelevant
+        matched_text="gpt-4o",
+    )
+    assert role is UsageRole.UNKNOWN
+    assert confidence is Confidence.AMBIGUOUS
+
+
+def test_repo_config_override_wins_outright_over_the_heuristic() -> None:
+    """Without the override, this exact file (a bare `MODEL = "gpt-4o"` module constant) would
+    classify as (configuration, ambiguous) — see test_triage_role_corpus.py's
+    python/06_bare_ambiguous case, which is byte-for-byte the same shape. The only difference
+    here is a `.foretop/usage-roles.yaml` matching this path — proving the override changes the
+    outcome, not just that it returns *something*."""
+    repo_root = FIXTURES_DIR / "override" / "01_repo_config"
+
+    role, confidence = classify_usage_role(
+        repo_root=repo_root,
+        source_uri="internal_tools/wrapper.py",
+        line=1,
+        matched_text="gpt-4o",
+    )
+
+    assert role is UsageRole.INVOCATION
+    assert confidence is Confidence.CERTAIN
+
+
+def test_repo_config_override_is_a_noop_when_the_path_does_not_match() -> None:
+    """The same repo carries an override for internal_tools/*.py only — a file outside that
+    glob must fall through to the ordinary heuristic untouched."""
+    repo_root = FIXTURES_DIR / "override" / "01_repo_config"
+    (repo_root / "elsewhere").mkdir(exist_ok=True)
+    (repo_root / "elsewhere" / "app.py").write_text('MODEL = "gpt-4o"\n', encoding="utf-8")
+    try:
+        role, confidence = classify_usage_role(
+            repo_root=repo_root, source_uri="elsewhere/app.py", line=1, matched_text="gpt-4o"
+        )
+        assert role is UsageRole.CONFIGURATION
+        assert confidence is Confidence.AMBIGUOUS
+    finally:
+        (repo_root / "elsewhere" / "app.py").unlink()
+        (repo_root / "elsewhere").rmdir()
+
+
+def test_missing_override_file_falls_through_to_heuristics() -> None:
+    """No .foretop/ directory at all in most fixtures — confirms absence is a real, silent
+    no-op, not an error, matching every other product's optional-config convention."""
+    role, confidence = classify_usage_role(
+        repo_root=FIXTURES_DIR / "python" / "06_bare_ambiguous",
+        source_uri="app.py",
+        line=1,
+        matched_text="gpt-4o",
+    )
+    assert role is UsageRole.CONFIGURATION
+    assert confidence is Confidence.AMBIGUOUS
+
+
+def test_a_path_matching_multiple_rules_uses_the_first_that_fires() -> None:
+    """A file under both a test directory and a doc-shaped name — test-path is checked first
+    (step 1 of the module's own documented order), so it must win over the doc-path rule, not
+    the other way around and not some blend of the two."""
+    role, confidence = classify_usage_role(
+        repo_root=FIXTURES_DIR,
+        source_uri="path_rules/tests/nested/test_client.py",
+        line=2,
+        matched_text="gpt-4o",
+    )
+    assert role is UsageRole.TEST_FIXTURE
+    assert confidence is Confidence.CERTAIN
+
+
+def test_out_of_range_line_number_is_unknown_not_a_crash() -> None:
+    """A defensive case that should never happen in real use (line comes from the same scan
+    that produced source_uri) but must degrade honestly, not raise, if it ever does."""
+    role, confidence = classify_usage_role(
+        repo_root=FIXTURES_DIR / "python" / "06_bare_ambiguous",
+        source_uri="app.py",
+        line=999,
+        matched_text="gpt-4o",
+    )
+    assert role is UsageRole.UNKNOWN
+    assert confidence is Confidence.AMBIGUOUS

@@ -1,41 +1,11 @@
 from pathlib import Path
 
-from ebb.walk import MAX_FILE_SIZE_BYTES, is_binary, iter_files, scan_repo
+from ebb.walk import MAX_FILE_SIZE_BYTES, scan_repo
 
-
-def test_is_binary_detects_known_magic_bytes() -> None:
-    assert is_binary(b"\x89PNG\r\n\x1a\n" + b"rest of a fake png")
-    assert is_binary(b"PK\x03\x04" + b"fake zip bytes")
-    assert is_binary(b"%PDF-1.4 fake pdf bytes")
-
-
-def test_is_binary_detects_null_byte_fallback() -> None:
-    assert is_binary(b"some \x00 embedded null byte")
-
-
-def test_is_binary_false_for_plain_text() -> None:
-    assert not is_binary(b'MODEL = "gpt-4o-mini"\n')
-
-
-def test_iter_files_skips_dot_git(tmp_path: Path) -> None:
-    (tmp_path / ".git").mkdir()
-    (tmp_path / ".git" / "config").write_text("should never be walked")
-    (tmp_path / "app.py").write_text("x = 1\n")
-
-    found = list(iter_files(tmp_path))
-
-    assert found == [tmp_path / "app.py"]
-
-
-def test_iter_files_honours_gitignore(tmp_path: Path) -> None:
-    (tmp_path / ".gitignore").write_text("ignored/\n")
-    (tmp_path / "ignored").mkdir()
-    (tmp_path / "ignored" / "app.py").write_text("x = 1\n")
-    (tmp_path / "kept.py").write_text("x = 1\n")
-
-    found = {p.name for p in iter_files(tmp_path)}
-
-    assert found == {".gitignore", "kept.py"}
+# is_binary/iter_files themselves are tested at their real home now:
+# packages/keel/tests/unit/test_walk.py (Session 10, the extraction session). These tests stay
+# here because they're about scan_repo's own wiring — that it actually applies the size cap
+# and binary check it inherits from keel.collect.walk, not a retest of that logic itself.
 
 
 def test_scan_repo_skips_files_over_the_size_cap(tmp_path: Path) -> None:

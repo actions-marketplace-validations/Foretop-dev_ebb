@@ -81,6 +81,7 @@ runs:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         COMMENT_BODY_FILE: ebb-comment-body.md
+        COMMENT_MARKER: "<!-- foretop:ebb:pr-comment -->"
       run: ${{ github.action_path }}/scripts/upsert_pr_comment.sh
 
     # Exit codes are an API (specs/ebb.md §6): 0/1/2 must never be conflated. `set +e` above

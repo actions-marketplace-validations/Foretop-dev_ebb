@@ -1,56 +1,19 @@
+"""`owners_from_codeowners` moved to `keel.owner` in H7 — telltale and charter need it too, and
+CODEOWNERS parsing has nothing ebb-specific in it. Re-export shim, same approach
+`apps/ebb/src/ebb/finding.py` already uses for `Finding`'s own move to `keel` in Session 26:
+ebb's own test suite passing untouched is the proof nothing here changed behaviourally.
+
+`owner_via_git_blame`/`find_owner` stay here, not in `keel` — only ebb has a reliable
+per-occurrence line number to blame; telltale and charter anchor their evidence on a file, not
+a line, so git-blame fallback doesn't apply to them.
+"""
+
 import subprocess
 from pathlib import Path
 
-import pathspec
-from pathspec.pattern import Pattern
+from keel.owner import owners_from_codeowners
 
-_CodeownersSpec = pathspec.PathSpec[Pattern]
-
-# GitHub looks for CODEOWNERS in any of these three locations, root first.
-_CODEOWNERS_LOCATIONS = ("CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS")
-
-
-def _find_codeowners_file(repo_root: Path) -> Path | None:
-    for rel in _CODEOWNERS_LOCATIONS:
-        candidate = repo_root / rel
-        if candidate.is_file():
-            return candidate
-    return None
-
-
-def _parse_codeowners(content: str) -> list[tuple[_CodeownersSpec, list[str]]]:
-    # CODEOWNERS pattern syntax is documented by GitHub as "most of the same rules used for
-    # .gitignore files" — reusing pathspec's gitignore matching here, same as walk.py's
-    # nested-.gitignore handling, rather than reimplementing the same glob semantics twice.
-    rules: list[tuple[_CodeownersSpec, list[str]]] = []
-    for line in content.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        pattern, *owners = line.split()
-        if not owners:
-            continue
-        rules.append((pathspec.PathSpec.from_lines("gitignore", [pattern]), owners))
-    return rules
-
-
-def owners_from_codeowners(path: Path, repo_root: Path) -> list[str] | None:
-    """The last matching rule in the file wins — this is GitHub's own documented CODEOWNERS
-    precedence (more specific / later rules override earlier ones), same direction as the
-    nested-.gitignore precedence in walk.py but expressed as file order rather than directory
-    depth, since CODEOWNERS is a single flat file."""
-    codeowners_path = _find_codeowners_file(repo_root)
-    if codeowners_path is None:
-        return None
-
-    rules = _parse_codeowners(codeowners_path.read_text(encoding="utf-8"))
-    rel = str(path.resolve().relative_to(repo_root.resolve()))
-
-    matched: list[str] | None = None
-    for spec, owners in rules:
-        if spec.match_file(rel):
-            matched = owners
-    return matched
+__all__ = ["find_owner", "owner_via_git_blame", "owners_from_codeowners"]
 
 
 def owner_via_git_blame(path: Path, line: int, repo_root: Path) -> str | None:

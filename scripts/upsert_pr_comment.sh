@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Finds an existing PR comment by an HTML marker and edits it in place; posts a new one only
 # if none exists yet. CLAUDE_CODE_PLAN.md Session 8: "never post a second." Requires
-# GITHUB_TOKEN (pull-requests: write), PR_NUMBER, and COMMENT_BODY_FILE in the environment —
-# see action.yml's "Upsert PR comment" step. GITHUB_REPOSITORY and GITHUB_API_URL are provided
-# automatically by the Actions runner.
+# GITHUB_TOKEN (pull-requests: write), PR_NUMBER, COMMENT_BODY_FILE, and COMMENT_MARKER in the
+# environment — see action.yml's "Upsert PR comment" step. COMMENT_MARKER is per-product (e.g.
+# "<!-- foretop:ebb:pr-comment -->") so a repo running more than one foretop Action on the same
+# PR upserts each product's own comment instead of colliding on one. GITHUB_REPOSITORY and
+# GITHUB_API_URL are provided automatically by the Actions runner.
 set -euo pipefail
 
-MARKER="<!-- foretop:ebb:pr-comment -->"
+MARKER="${COMMENT_MARKER:?COMMENT_MARKER must be set to this product's own HTML comment marker}"
 API="${GITHUB_API_URL:-https://api.github.com}"
 
 if [ -z "${PR_NUMBER:-}" ]; then

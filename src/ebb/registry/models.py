@@ -8,6 +8,16 @@ class Provider(StrEnum):
     OPENAI = "openai"
     ANTHROPIC = "anthropic"
     GOOGLE = "google"
+    BEDROCK = "bedrock"
+    """AWS Bedrock — a real, separate retirement schedule from the model's origin provider
+    (anthropic.yaml's own header already flags cross-platform schedule drift as out of scope
+    for that file; this is the entry that closes it, not a duplicate of ANTHROPIC/etc).
+    Azure OpenAI Service was probed for the same reason (Session 30) but excluded: its page
+    is JS-rendered (verified live — the raw HTML fetch contains none of the model ids it
+    displays) and would need real browser rendering to source honestly, which this repo
+    doesn't have yet. Not added as a no-data enum member for the same reason no half-finished
+    registry file exists for it."""
+    COHERE = "cohere"
 
 
 class RegistryEntry(BaseModel):

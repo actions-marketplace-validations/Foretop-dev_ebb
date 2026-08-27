@@ -49,3 +49,15 @@ def test_empty_findings_render_a_clean_message_not_an_empty_table() -> None:
 def test_missing_owner_and_deadline_render_as_em_dash() -> None:
     output = render_markdown([make_finding(owner=None, deadline=None)])
     assert "| — | — |" in output
+
+
+def test_a_pipe_in_a_subject_cannot_break_the_table_row() -> None:
+    """Regression, Session 30: before keel.render.markdown.escape_cell was wired in here, a
+    model id or file path containing a literal `|` silently added a column to its own row."""
+    finding = make_finding(subject="weird|model")
+
+    line = next(line for line in render_markdown([finding]).splitlines() if "weird" in line)
+
+    assert "weird\\|model" in line
+    # A row's cell count must not depend on the data in it.
+    assert line.count("|") - line.count("\\|") == 7

@@ -1,43 +1,84 @@
 import re
 
-# Structural patterns, not an enumerated list: DEC-06 (specs/ebb.md §1) commits to three
-# providers "deeply correct" at launch — OpenAI, Anthropic, Google. Each pattern matches the
-# provider's naming *shape* (including older `claude-3-opus-20240229`-style and newer
-# `claude-opus-4-8`-style Anthropic ids — both conventions exist in the wild) so a model
-# released after this file was written still matches, without needing a code change. This is
-# deliberately looser than the versioned registry (Session 4), which pins exact known-valid ids
-# with source_url/verified_at; Slice 1 only needs "shaped like a model identifier".
-# OpenAI dates ship two conventions: a full ISO date (`-2024-05-13`) and a bare 4-digit code,
-# optionally trailed by `-preview` (`-0125`, `-1106-preview`) — both need to be optional and
-# tried in this order so the longer ISO form isn't shadowed by the shorter one matching a
-# prefix of it.
-_OPENAI_DATE_SUFFIX = r"(?:-\d{4}-\d{2}-\d{2}|-\d{4}(?:-preview)?)"
-# `4\.\d+` (gpt-4.1, gpt-4.1-mini) must come before bare `4` in the alternation: alternatives
-# are tried in order and the first one that lets the overall match succeed wins, so with `4`
-# first, "gpt-4.1" would match only "gpt-4" and silently drop the ".1" that makes it a
-# different, real model. Found via the Session 7 golden corpus, not guessed.
+# Structural patterns, not an enumerated copy of the registry. The bundled registry has five
+# deliberately supported provider surfaces: OpenAI, Anthropic, Google, Amazon Bedrock, and
+# Cohere. Each expression matches a provider's documented naming shape so new snapshots in an
+# existing family do not need a detector release; the registry remains the strict source of
+# truth for whether a match has a verified retirement record.
+#
+# Word boundaries are not sufficient here: `gemini-2.0-flash-lite` used to be truncated to
+# `gemini-2.0-flash` because `\b` also matches before a hyphen. These boundaries reject matches
+# embedded in longer model-id-shaped tokens, preventing both truncation and partial false
+# positives such as `chatgpt-4o-latest-notes`.
+_START = r"(?<![A-Za-z0-9_.-])"
+_END = r"(?![A-Za-z0-9_.:-])"
+
+# OpenAI snapshots use a full ISO date, a four-digit snapshot (optionally `-preview`), or the
+# standalone `-preview` suffix used by models such as `gpt-4.5-preview`.
+_OPENAI_SNAPSHOT_SUFFIX = r"(?:-\d{4}-\d{2}-\d{2}|-\d{4}(?:-preview)?|-preview)"
+# `4\.\d+` must precede bare `4`, or regex alternation truncates `gpt-4.1` to `gpt-4`.
 _OPENAI = (
-    r"\bgpt-(?:4o|4\.\d+|4|3\.5|5(?:\.\d+)?)(?:-turbo|-mini|-nano)?" + _OPENAI_DATE_SUFFIX + r"?\b"
+    _START
+    + r"gpt-(?:4o|4\.\d+|4|3\.5|5(?:\.\d+)?)(?:-turbo|-mini|-nano)?"
+    + _OPENAI_SNAPSHOT_SUFFIX
+    + r"?"
+    + _END
 )
-_OPENAI_O_SERIES = r"\bo[134](?:-preview|-mini|-pro)?" + _OPENAI_DATE_SUFFIX + r"?\b"
-_OPENAI_EMBEDDING = r"\btext-embedding-(?:ada-002|3-small|3-large)\b"
-_OPENAI_OTHER = r"\b(?:dall-e-[23]|whisper-1)\b"
+_OPENAI_O_SERIES = (
+    _START + r"o[134](?:-preview|-mini|-pro)?" + _OPENAI_SNAPSHOT_SUFFIX + r"?" + _END
+)
+_OPENAI_EMBEDDING = _START + r"text-embedding-(?:ada-002|3-small|3-large)" + _END
+_OPENAI_OTHER = _START + r"(?:dall-e-[23]|whisper-1|chatgpt-4o-latest)" + _END
 
 _ANTHROPIC_DATED = (
-    r"\bclaude-\d(?:[.-]\d)?(?:-(?:opus|sonnet|haiku|instant))?(?:-\d{8})?(?:-latest)?\b"
+    _START
+    + r"claude-\d(?:[.-]\d)?(?:-(?:opus|sonnet|haiku|instant))?(?:-\d{8})?(?:-latest)?"
+    + _END
 )
-# Tier-before-version: covers both the old `claude-instant-1.2` (dotted) and the current
-# `claude-opus-4-8` / `claude-haiku-4-5-20251001` (hyphenated) conventions.
-_ANTHROPIC_NAMED = r"\bclaude-(?:opus|sonnet|haiku|fable|instant)-\d+(?:[.-]\d+)?(?:-\d{8})?\b"
+# Tier-before-version covers both `claude-instant-1.2` and `claude-opus-4-8` conventions.
+_ANTHROPIC_NAMED = (
+    _START + r"claude-(?:opus|sonnet|haiku|fable|instant)-\d+(?:[.-]\d+)?(?:-\d{8})?" + _END
+)
 
 _GOOGLE_GEMINI = (
-    r"\bgemini-\d(?:\.\d)?(?:-pro|-flash|-ultra)?(?:-vision)?(?:-\d{3})?(?:-preview|-exp)?\b"
+    _START
+    + r"gemini-(?:"
+    + r"pro(?:-vision)?|"
+    + r"(?:embedding|live|robotics)-[a-z0-9]+(?:[.-][a-z0-9]+)*|"
+    + r"\d+(?:\.\d+)?-[a-z0-9]+(?:[.-][a-z0-9]+)*"
+    + r")"
+    + _END
 )
-_GOOGLE_BISON = r"\b(?:text|chat)-bison(?:-00[12])?\b"
+_GOOGLE_BISON = _START + r"(?:text|chat)-bison(?:-00[12])?" + _END
+_GOOGLE_MEDIA = (
+    _START
+    + r"(?:imagen|veo)-\d+\.\d+(?:-(?:fast|ultra))?-generate"
+    + r"(?:-preview)?(?:-\d{2}-\d{2}|-\d{3})?"
+    + _END
+)
+_GOOGLE_EMBEDDING = _START + r"text-embedding-\d{3}" + _END
+
+# Bedrock must precede Anthropic. Otherwise the regex engine extracts only the inner Claude id
+# and loses the platform identity before canonicalization can select the AWS lifecycle record.
+_BEDROCK = (
+    _START
+    + r"(?:(?:us|eu|apac|us-gov)\.)?"
+    + r"(?:ai21|amazon|anthropic|cohere|twelvelabs)\."
+    + r"[a-z0-9]+(?:[.-][a-z0-9]+)*?-v\d+:\d+"
+    + _END
+)
+
+_COHERE = (
+    _START
+    + r"(?:c4ai-aya-(?:expanse|vision)-\d+b|"
+    + r"embed-(?:english(?:-light)?|multilingual)-v\d+\.\d+)"
+    + _END
+)
 
 MODEL_ID_PATTERN = re.compile(
     "|".join(
         [
+            _BEDROCK,
             _OPENAI,
             _OPENAI_O_SERIES,
             _OPENAI_EMBEDDING,
@@ -46,6 +87,9 @@ MODEL_ID_PATTERN = re.compile(
             _ANTHROPIC_NAMED,
             _GOOGLE_GEMINI,
             _GOOGLE_BISON,
+            _GOOGLE_MEDIA,
+            _GOOGLE_EMBEDDING,
+            _COHERE,
         ]
     )
 )

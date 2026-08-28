@@ -39,6 +39,30 @@ def _compute_version(entries: tuple[RegistryEntry, ...]) -> str:
     return digest[:16]
 
 
+def _validate_identifier_ownership(entries: list[RegistryEntry]) -> None:
+    canonical_ids: set[str] = set()
+    alias_owners: dict[str, str] = {}
+
+    for entry in entries:
+        if entry.canonical_id in canonical_ids:
+            raise RegistryLoadError(f"duplicate canonical id {entry.canonical_id!r}")
+        canonical_ids.add(entry.canonical_id)
+
+    for entry in entries:
+        for alias in entry.aliases:
+            if alias in canonical_ids:
+                raise RegistryLoadError(
+                    f"alias {alias!r} on {entry.canonical_id!r} shadows a canonical id"
+                )
+            previous_owner = alias_owners.get(alias)
+            if previous_owner is not None:
+                raise RegistryLoadError(
+                    f"alias {alias!r} is declared by both {previous_owner!r} and "
+                    f"{entry.canonical_id!r}"
+                )
+            alias_owners[alias] = entry.canonical_id
+
+
 def load_registry(paths: Iterable[Path], *, today: date | None = None) -> Registry:
     """Loads and validates every YAML file in `paths`. Each file is a flat list of entries.
 
@@ -59,6 +83,8 @@ def load_registry(paths: Iterable[Path], *, today: date | None = None) -> Regist
                 entries.append(RegistryEntry(**record))
             except ValidationError as exc:
                 raise RegistryLoadError(f"{path}[{i}]: {exc}") from exc
+
+    _validate_identifier_ownership(entries)
 
     for entry in entries:
         age_days = (today - entry.verified_at).days

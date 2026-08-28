@@ -6,12 +6,24 @@ from ebb.canonicalize import canonicalize
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        # The literal example from AWS Bedrock's own inference-profiles-support docs.
-        ("us.anthropic.claude-3-haiku-20240307-v1:0", "claude-3-haiku-20240307"),
-        ("eu.anthropic.claude-3-5-sonnet-20241022-v2:0", "claude-3-5-sonnet-20241022"),
-        ("apac.anthropic.claude-3-5-sonnet-20241022-v2:0", "claude-3-5-sonnet-20241022"),
-        # Plain (non-cross-region) Bedrock model id: vendor prefix, no region prefix.
-        ("anthropic.claude-3-5-sonnet-20241022-v2:0", "claude-3-5-sonnet-20241022"),
+        # Bedrock lifecycle dates are platform-specific. Cross-Region routing prefixes collapse,
+        # while the Bedrock vendor/version identity survives for registry resolution.
+        (
+            "us.anthropic.claude-3-haiku-20240307-v1:0",
+            "anthropic.claude-3-haiku-20240307-v1:0",
+        ),
+        (
+            "eu.anthropic.claude-3-5-sonnet-20241022-v2:0",
+            "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        ),
+        (
+            "apac.anthropic.claude-3-5-sonnet-20241022-v2:0",
+            "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        ),
+        (
+            "anthropic.claude-3-5-sonnet-20241022-v2:0",
+            "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        ),
         # GCP Vertex AI publisher-model resource paths, short and fully-qualified.
         ("publishers/anthropic/models/claude-3-opus", "claude-3-opus"),
         (
@@ -49,4 +61,4 @@ def test_latest_style_suffixes_are_never_stripped(raw: str) -> None:
 def test_idempotent_on_already_canonicalized_wrapper_forms() -> None:
     once = canonicalize("us.anthropic.claude-3-haiku-20240307-v1:0")
     twice = canonicalize(once)
-    assert once == twice == "claude-3-haiku-20240307"
+    assert once == twice == "anthropic.claude-3-haiku-20240307-v1:0"

@@ -78,23 +78,23 @@ def test_an_unregistered_model_produces_an_unknown_finding_not_clear(tmp_path: P
     assert findings[0].confidence is Confidence.PROBABLE
 
 
-def test_a_bedrock_wrapped_reference_still_resolves_via_canonicalize_then_resolve(
+def test_a_bedrock_wrapped_reference_resolves_to_the_platform_specific_schedule(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "app.py").write_text('MODEL = "us.anthropic.claude-3-haiku-20240307-v1:0"\n')
     registry = make_registry(
         make_entry(
-            canonical_id="claude-3-haiku-20240307",
-            provider="anthropic",
-            shutdown_at=date(2026, 4, 20),
+            canonical_id="anthropic.claude-3-haiku-20240307-v1:0",
+            provider="bedrock",
+            shutdown_at=date(2026, 9, 10),
         )
     )
 
     findings = build_findings(tmp_path, registry, today=TODAY)
 
     assert len(findings) == 1
-    assert findings[0].subject == "claude-3-haiku-20240307"
-    assert findings[0].verdict is Verdict.BREAK
+    assert findings[0].subject == "anthropic.claude-3-haiku-20240307-v1:0"
+    assert findings[0].verdict is Verdict.DRIFT
 
 
 def test_two_references_in_different_files_produce_two_independent_findings(

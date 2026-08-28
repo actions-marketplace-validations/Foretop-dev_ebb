@@ -1,0 +1,7 @@
+BEDROCK_DOC = "amazon.nova-premier-v1:0-notes"
+COHERE_DOC = "c4ai-aya-expanse-8b-metadata"
+EMBED_DOC = "embed-english-v2.0-migration"
+GEMINI_SERVICE = "gemini-team-dashboard"
+IMAGEN_SERVICE = "imagen-4.0-renderer"
+VEO_SERVICE = "veo-3.0-status"
+OPENAI_DOC = "chatgpt-4o-latest-notes"

@@ -103,6 +103,26 @@ def test_a_record_missing_verified_at_fails_the_whole_load(tmp_path: Path) -> No
         load_registry([path])
 
 
+def test_an_alias_cannot_shadow_another_entrys_canonical_id(tmp_path: Path) -> None:
+    path = write_yaml(
+        tmp_path / "ambiguous.yaml",
+        """
+        - canonical_id: gemini-2.0-flash
+          provider: google
+          aliases: [gemini-2.0-flash-001]
+          source_url: https://example.com/deprecations
+          verified_at: 2026-08-01
+        - canonical_id: gemini-2.0-flash-001
+          provider: google
+          source_url: https://example.com/deprecations
+          verified_at: 2026-08-01
+        """,
+    )
+
+    with pytest.raises(RegistryLoadError, match=r"gemini-2\.0-flash-001"):
+        load_registry([path], today=date(2026, 8, 12))
+
+
 def test_warns_on_an_entry_verified_more_than_90_days_ago(tmp_path: Path) -> None:
     path = write_yaml(
         tmp_path / "stale.yaml",

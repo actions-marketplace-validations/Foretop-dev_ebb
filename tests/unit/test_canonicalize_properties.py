@@ -3,7 +3,18 @@ from hypothesis import strategies as st
 
 from ebb.canonicalize import canonicalize
 
-_VENDORS = ["anthropic", "amazon", "meta", "mistral", "cohere", "ai21", "openai"]
+_VENDORS = [
+    "anthropic",
+    "amazon",
+    "meta",
+    "mistral",
+    "cohere",
+    "ai21",
+    "openai",
+    "deepseek",
+    "writer",
+    "twelvelabs",
+]
 _REGIONS = ["us", "eu", "apac", "us-gov"]
 
 # Model-id-shaped strings that are already in canonical form — i.e. canonicalize() is a no-op
@@ -33,11 +44,12 @@ def _wrap(bare: str, region: str | None, vendor: str | None, version: str | None
     vendor=st.one_of(st.none(), st.sampled_from(_VENDORS)),
     version=st.one_of(st.none(), st.sampled_from(["bedrock", "vertex"])),
 )
-def test_any_bedrock_or_vertex_wrapper_form_round_trips_to_the_bare_id(
+def test_any_platform_wrapper_form_has_a_stable_canonical_identity(
     bare: str, region: str | None, vendor: str | None, version: str | None
 ) -> None:
     wrapped = _wrap(bare, region, vendor, version)
-    assert canonicalize(wrapped) == bare
+    expected = f"{vendor}.{bare}-v1:0" if version == "bedrock" and vendor else bare
+    assert canonicalize(wrapped) == expected
 
 
 @given(bare=_bare_ids, vendor=st.sampled_from(_VENDORS))

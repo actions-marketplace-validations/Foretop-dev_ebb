@@ -65,6 +65,39 @@
 
 # python/05_decoys_and_out_of_scope_vendors — no expected entries by design.
 
+- path: python/06_registry_provider_families/app.py
+  line: 1
+  matched_text: us.anthropic.claude-3-haiku-20240307-v1:0
+- path: python/06_registry_provider_families/app.py
+  line: 2
+  matched_text: amazon.nova-premier-v1:0
+- path: python/06_registry_provider_families/app.py
+  line: 3
+  matched_text: c4ai-aya-expanse-8b
+- path: python/06_registry_provider_families/app.py
+  line: 4
+  matched_text: embed-english-light-v2.0
+- path: python/06_registry_provider_families/app.py
+  line: 5
+  matched_text: gemini-2.5-flash-lite-preview-06-17
+- path: python/06_registry_provider_families/app.py
+  line: 6
+  matched_text: gemini-embedding-exp-03-07
+- path: python/06_registry_provider_families/app.py
+  line: 7
+  matched_text: imagen-4.0-ultra-generate-preview-06-06
+- path: python/06_registry_provider_families/app.py
+  line: 8
+  matched_text: veo-3.0-fast-generate-preview
+- path: python/06_registry_provider_families/app.py
+  line: 9
+  matched_text: gpt-4.5-preview
+- path: python/06_registry_provider_families/app.py
+  line: 10
+  matched_text: chatgpt-4o-latest
+
+# python/07_registry_family_decoys — no expected entries by design.
+
 - path: typescript/01_basic_google/config.ts
   line: 1
   matched_text: gemini-1.5-pro
@@ -190,7 +223,7 @@
 
 - path: terraform/02_bedrock_and_vertex/main.tf
   line: 7
-  matched_text: claude-3-haiku-20240307
+  matched_text: us.anthropic.claude-3-haiku-20240307-v1:0
 
 # terraform/03_decoys — no expected entries by design.
 

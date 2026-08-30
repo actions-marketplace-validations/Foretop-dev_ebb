@@ -39,7 +39,7 @@ finding met the threshold and `2` means the scan itself failed.
 ## GitHub Action
 
 ```yaml
-- uses: foretop-dev/ebb@v0.1.1
+- uses: foretop-dev/ebb@v0.1.2
   with:
     fail-on: critical
 ```

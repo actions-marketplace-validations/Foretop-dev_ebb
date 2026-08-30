@@ -41,6 +41,13 @@ outputs:
 # Composite, not Docker or JS — the whole point is `uvx foretop-ebb`, already a published,
 # versioned artifact; wrapping it in another container/build step would duplicate what PyPI
 # publishing already gives this action for free (CLAUDE_CODE_PLAN.md Session 8).
+#
+# The package is pinned to an exact version, never resolved to latest. A caller who writes
+# `uses: foretop-dev/ebb@v0.1.2` has pinned the action's own source; leaving the package
+# unpinned would still let that pinned reference execute whatever PyPI published most
+# recently, which is the reproducibility hole NEXT_STEPS.md R6 exists to close. Keep this
+# equal to apps/ebb/pyproject.toml's own version — scripts/tests/test_github_actions_contract.py
+# fails the build if the two ever drift.
 runs:
   using: "composite"
   steps:
@@ -59,7 +66,7 @@ runs:
         if [ -n "${{ inputs.fail-on }}" ]; then
           args+=(--fail-on "${{ inputs.fail-on }}")
         fi
-        uvx foretop-ebb "${args[@]}"
+        uvx foretop-ebb==0.1.2 "${args[@]}"
         echo "exit-code=$?" >> "$GITHUB_OUTPUT"
 
     - name: Render PR comment body
@@ -70,7 +77,7 @@ runs:
         if [ -n "${{ inputs.registry-dir }}" ]; then
           args+=(--registry-dir "${{ inputs.registry-dir }}")
         fi
-        uvx foretop-ebb "${args[@]}" > ebb-comment-body.md
+        uvx foretop-ebb==0.1.2 "${args[@]}" > ebb-comment-body.md
 
     # Find-and-edit by an HTML marker, never post a second comment on repeat pushes
     # (CLAUDE_CODE_PLAN.md Session 8's explicit requirement) — see scripts/upsert_pr_comment.sh.

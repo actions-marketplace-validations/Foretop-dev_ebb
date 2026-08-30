@@ -1,0 +1,106 @@
+name: Registry correction
+description: Challenge or add an Ebb model-retirement fact with authoritative evidence.
+title: "[Registry correction]: "
+labels:
+  - registry-correction
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep Ebb's public retirement registry accurate.
+
+        A maintainer will respond within five business days. That response commitment does not guarantee resolution: registry changes still require review of authoritative evidence.
+
+        This issue is public. Include only the minimum evidence needed, and do not post secrets, credentials, customer code, or customer data.
+
+  - type: dropdown
+    id: correction_type
+    attributes:
+      label: Correction type
+      description: Choose the closest kind of registry change.
+      options:
+        - Incorrect date
+        - Incorrect model ID, alias, or provider
+        - Incorrect replacement model
+        - Missing registry entry
+        - Source is stale or unavailable
+        - Other registry fact
+    validations:
+      required: true
+
+  - type: input
+    id: model_id
+    attributes:
+      label: Affected model ID
+      description: Use the canonical model ID when known.
+      placeholder: gpt-example-2026-01-01
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_fact
+    attributes:
+      label: Current registry fact
+      description: State what Ebb currently reports. For a missing entry, write "Missing".
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_correction
+    attributes:
+      label: Proposed correction
+      description: State the exact value or entry you believe the registry should contain.
+    validations:
+      required: true
+
+  - type: textarea
+    id: authoritative_sources
+    attributes:
+      label: Authoritative source URLs
+      description: Provide one URL per line. Provider or model-owner documentation is preferred.
+      placeholder: https://provider.example/docs/model-retirements
+    validations:
+      required: true
+
+  - type: input
+    id: observed_at
+    attributes:
+      label: Observation date
+      description: When did you observe the source evidence?
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence_location
+    attributes:
+      label: Evidence location
+      description: Point to the relevant heading, table row, or short excerpt. Do not paste an entire document.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional context
+      description: Add only context that helps a maintainer verify the proposed correction.
+
+  - type: checkboxes
+    id: public_data
+    attributes:
+      label: Public-data confirmation
+      options:
+        - label: I confirm this report contains no secrets, credentials, customer code, or customer data.
+          required: true
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: existing_issues
+    attributes:
+      label: Existing-issue check
+      options:
+        - label: I searched existing issues for this model ID and proposed correction.
+          required: true
+    validations:
+      required: true

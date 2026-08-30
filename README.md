@@ -61,6 +61,17 @@ Source contents are never part of that payload.
 - Retirement coverage is limited to entries with reviewed provider evidence.
 - A missing registry entry produces `unknown`, not a claim that the model is supported.
 
+## Registry corrections
+
+If a model ID, date, replacement, source, or entry is wrong or missing, submit the
+[structured registry-correction form](https://github.com/foretop-dev/ebb/issues/new?template=registry-correction.yml).
+Include the affected model ID, the exact proposed value, authoritative source URLs, the evidence
+location, and the date you observed it.
+
+The issue is public. Do not include secrets, credentials, customer code, or customer data. A
+maintainer will respond within five business days. That response commitment does not guarantee
+resolution; registry changes still require evidence review.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).

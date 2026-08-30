@@ -1,7 +1,6 @@
 name: "foretop ebb — model retirement scan"
 description: >-
-  Scans a repository for AI model identifiers, joins them to provider retirement dates, and
-  annotates the pull request — before the deadline becomes an outage.
+  Finds AI model identifiers and flags provider retirement dates before they become outages.
 author: "foretop"
 branding:
   icon: "anchor"

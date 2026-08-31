@@ -4,9 +4,12 @@
 
 - canonical_id: gemini-1.0-pro
   provider: google
+  aliases:
+  - gemini-1.0-pro-001
+  - gemini-1.0-pro-latest
   shutdown_at: 2025-02-18
   source_url: https://ai.google.dev/gemini-api/docs/changelog
-  verified_at: 2026-08-24
+  verified_at: 2026-08-31
 
 - canonical_id: gemini-1.0-pro-vision
   provider: google
@@ -39,11 +42,13 @@
 
 - canonical_id: gemini-1.5-pro
   provider: google
+  aliases:
+  - gemini-1.5-pro-latest
   announced_at: 2025-09-29
   shutdown_at: 2025-09-29
   replacement_id: gemini-2.5-pro
   source_url: https://ai.google.dev/gemini-api/docs/changelog
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: gemini-2.0-flash
   provider: google
@@ -402,3 +407,85 @@
   shutdown_at: 2025-11-12
   source_url: https://ai.google.dev/gemini-api/docs/changelog
   verified_at: 2026-08-24
+
+# R15: reproduced live scanning the real LangChain/Langfuse repos — 84%/77% of ebb's own
+# groups on those pages resolved to provider "unknown" because this file only ever curated
+# *retirement* facts. Current, actively-supported models — no shutdown_at, so verdict.py
+# resolves them to CLEAR rather than UNKNOWN. Verified live against the "Stable" and
+# non-shut-down "Preview" listings at https://ai.google.dev/gemini-api/docs/models on
+# 2026-08-31.
+
+- canonical_id: gemini-2.5-flash
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-2.5-flash-image
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-2.5-flash-lite
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-2.5-pro
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3-flash-preview
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3-pro-image
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.1-flash-image
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.1-flash-lite
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.1-flash-lite-image
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.1-pro-preview
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.5-flash
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.5-flash-lite
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.6-flash
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-3.7-flash
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31
+
+- canonical_id: gemini-embedding-001
+  provider: google
+  source_url: https://ai.google.dev/gemini-api/docs/models
+  verified_at: 2026-08-31

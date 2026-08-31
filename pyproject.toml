@@ -1,6 +1,6 @@
 [project]
 name = "foretop-ebb"
-version = "0.1.2"
+version = "0.2.0"
 description = "Tells an engineering team which repos, jobs, prompts and owners break when an AI provider retires a model — before the deadline becomes an outage."
 readme = "README.md"
 requires-python = ">=3.12"

@@ -105,3 +105,182 @@
   replacement_id: gpt-5.1-chat-latest
   source_url: https://developers.openai.com/api/docs/deprecations
   verified_at: 2026-08-12
+
+# R15: reproduced live scanning the real LangChain/Langfuse repos — every entry below appears
+# in at least one of those two case studies as an unresolvable "unknown provider" string. Dates
+# and replacements transcribed live from https://developers.openai.com/api/docs/deprecations on
+# 2026-08-31; announced_at is omitted where that fetch didn't surface a separate announcement
+# date, matching this file's own "never write a contract from memory" rule.
+
+- canonical_id: gpt-3.5-turbo
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-3.5-turbo-1106
+  provider: openai
+  shutdown_at: 2026-09-28
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-3.5-turbo-0301
+  provider: openai
+  shutdown_at: 2024-09-13
+  replacement_id: gpt-3.5-turbo
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-3.5-turbo-0613
+  provider: openai
+  shutdown_at: 2024-09-13
+  replacement_id: gpt-3.5-turbo
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4-turbo-2024-04-09
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4-0125-preview
+  provider: openai
+  shutdown_at: 2026-03-26
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4-turbo-preview
+  provider: openai
+  shutdown_at: 2026-03-26
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4-0314
+  provider: openai
+  shutdown_at: 2026-03-26
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4.1-nano
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-luna
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-4.1-nano-2025-04-14
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-luna
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-5-2025-08-07
+  provider: openai
+  shutdown_at: 2026-12-11
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-5-mini-2025-08-07
+  provider: openai
+  shutdown_at: 2026-12-11
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: gpt-5-nano-2025-08-07
+  provider: openai
+  shutdown_at: 2026-12-11
+  replacement_id: gpt-5.6-luna
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o1
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o1-pro
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o1-pro-2025-03-19
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o3-mini
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o3-mini-2025-01-31
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o4-mini
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o4-mini-2025-04-16
+  provider: openai
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o3-2025-04-16
+  provider: openai
+  shutdown_at: 2026-12-11
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: o3-pro-2025-06-10
+  provider: openai
+  shutdown_at: 2026-12-11
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-08-31
+
+# Current flagship — no shutdown_at. Confirmed live as "GPT-5.6 Sol (Model ID: gpt-5.6-sol,
+# alias: gpt-5.6)" on https://developers.openai.com/api/docs/models on 2026-08-31. Curated under
+# its alias, not "gpt-5.6-sol" itself: the "-sol" suffix isn't a shape any bundled OpenAI
+# detector pattern recognizes (only -turbo/-mini/-nano and dated-snapshot suffixes are), and
+# extending detect/patterns.py is a detector change, out of scope for this pass of pure registry
+# data curation. "gpt-5.6-sol" stays valid and resolvable as every existing entry's
+# replacement_id — that field is descriptive text, not a foreign key requiring its own entry.
+- canonical_id: gpt-5.6
+  provider: openai
+  source_url: https://developers.openai.com/api/docs/models
+  verified_at: 2026-08-31

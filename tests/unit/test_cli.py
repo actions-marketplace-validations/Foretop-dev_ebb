@@ -364,6 +364,115 @@ def test_gate_fetch_error_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert result.exit_code == 2
 
 
+def test_gate_and_baseline_file_together_exits_2(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path)
+    registry_dir = make_registry_dir(tmp_path)
+    baseline_path = tmp_path / "baseline.yaml"
+    baseline_path.write_text("name: main\nidentities: []\n")
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(repo),
+            "--fail-on",
+            "critical",
+            "--gate",
+            "--baseline-file",
+            str(baseline_path),
+            "--registry-dir",
+            str(registry_dir),
+        ],
+    )
+
+    assert result.exit_code == 2
+
+
+def test_baseline_file_excludes_a_baselined_finding_without_foretop_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("FORETOP_TOKEN", raising=False)
+    repo = make_repo(tmp_path)
+    registry_dir = make_registry_dir(tmp_path)
+    identity_result = runner.invoke(
+        app, ["scan", str(repo), "--format", "json", "--registry-dir", str(registry_dir)]
+    )
+    identity = json.loads(identity_result.stdout)[0]["identity"]
+    baseline_path = tmp_path / "baseline.yaml"
+    baseline_path.write_text(f"name: main\nidentities: [{identity}]\n")
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(repo),
+            "--fail-on",
+            "critical",
+            "--baseline-file",
+            str(baseline_path),
+            "--registry-dir",
+            str(registry_dir),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "gate: 1 finding(s) excluded (1 baselined)" in result.stdout
+
+
+def test_suppressions_file_excludes_a_suppressed_finding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("FORETOP_TOKEN", raising=False)
+    repo = make_repo(tmp_path)
+    registry_dir = make_registry_dir(tmp_path)
+    identity_result = runner.invoke(
+        app, ["scan", str(repo), "--format", "json", "--registry-dir", str(registry_dir)]
+    )
+    identity = json.loads(identity_result.stdout)[0]["identity"]
+    suppressions_path = tmp_path / "suppressions.yaml"
+    suppressions_path.write_text(
+        f"- identity: {identity}\n  owner: alice\n  reason: fp\n  expiry: 2099-01-01\n"
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(repo),
+            "--fail-on",
+            "critical",
+            "--suppressions-file",
+            str(suppressions_path),
+            "--registry-dir",
+            str(registry_dir),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "gate: 1 finding(s) excluded (1 suppressed)" in result.stdout
+
+
+def test_baseline_file_missing_path_exits_2(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path)
+    registry_dir = make_registry_dir(tmp_path)
+
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(repo),
+            "--fail-on",
+            "critical",
+            "--baseline-file",
+            str(tmp_path / "does-not-exist.yaml"),
+            "--registry-dir",
+            str(registry_dir),
+        ],
+    )
+
+    assert result.exit_code == 2
+
+
 def test_report_error_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     repo = make_repo(tmp_path)
     registry_dir = make_registry_dir(tmp_path)

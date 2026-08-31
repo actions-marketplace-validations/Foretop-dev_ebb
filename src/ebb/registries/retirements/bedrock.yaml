@@ -62,6 +62,17 @@
   source_url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html
   verified_at: 2026-08-24
 
+# R15: no shutdown_at — confirmed live as a currently-offered model on
+# https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.md ("Claude Sonnet 4.5")
+# and absent from model-lifecycle.html's Legacy/EOL table, which lists only models pending
+# retirement. The dated "-v1:0" id (rather than the dateless Messages-API form used by Claude
+# Opus 4.7 and later, plus Claude Haiku 4.5) matches this generation's InvokeModel-integration
+# id shape, the same shape already curated above for Claude Opus 4.1 and Claude Sonnet 4.
+- canonical_id: anthropic.claude-sonnet-4-5-20250929-v1:0
+  provider: bedrock
+  source_url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.md
+  verified_at: 2026-08-31
+
 - canonical_id: cohere.command-r-plus-v1:0
   provider: bedrock
   shutdown_at: 2026-08-19

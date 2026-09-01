@@ -168,3 +168,35 @@ def test_catalog_and_historical_keys_still_win_over_the_model_key_rule(
         repo_root=tmp_path, source_uri="models.json", line=2, matched_text="gpt-4o"
     )
     assert role is UsageRole.CATALOG
+
+
+def test_suffix_named_test_files_are_test_fixtures(tmp_path: Path) -> None:
+    """R17: `_TEST_PATH_MARKERS` covered the `test_*.py` prefix convention but not the
+    `*_test.py` suffix one — even though pytest's own default `python_files` setting is
+    `test_*.py *_test.py`, so ebb recognised exactly half of pytest's own default.
+
+    Found scanning the real Significant-Gravitas/AutoGPT tree, which uses the suffix form
+    throughout: `claude-opus-4-1` (retired 2026-08-05) was reported `act_now · invocation`
+    on the strength of hits in anthropic_rate_card_test.py, service_unit_test.py and
+    providers_test.py. A retired model exercised only by tests is inventory, and calling it
+    act_now is a false actionable claim — the worst error this product can make."""
+    for name in ("anthropic_rate_card_test.py", "service_unit_test.py", "client_test.ts"):
+        source = tmp_path / name
+        source.write_text('MODEL = "gpt-4o"\n', encoding="utf-8")
+        role, confidence = classify_usage_role(
+            repo_root=tmp_path, source_uri=name, line=1, matched_text="gpt-4o"
+        )
+        assert role is UsageRole.TEST_FIXTURE, f"{name} classified as {role}"
+        assert confidence is Confidence.CERTAIN
+
+
+def test_a_filename_merely_containing_test_is_not_a_test_file(tmp_path: Path) -> None:
+    """The counterweight: the marker is `_test.` with both the underscore and the dot, so a
+    real module whose name happens to contain the letters is not swept up."""
+    for name in ("latest.py", "manifest_test_data.py", "contest.py"):
+        source = tmp_path / name
+        source.write_text('MODEL = "gpt-4o"\n', encoding="utf-8")
+        role, _confidence = classify_usage_role(
+            repo_root=tmp_path, source_uri=name, line=1, matched_text="gpt-4o"
+        )
+        assert role is not UsageRole.TEST_FIXTURE, f"{name} was wrongly called a test file"

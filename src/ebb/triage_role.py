@@ -138,6 +138,13 @@ _TEST_PATH_MARKERS = (
     "/test/",
     "/__tests__/",
     "/test_",
+    # R17: the `*_test.py` suffix convention, the other half of pytest's own default
+    # `python_files = test_*.py *_test.py` — only the `test_*` prefix half was covered, so ebb
+    # recognised half of pytest's default. Found scanning the real AutoGPT tree, which uses the
+    # suffix form throughout: a model retired in 2026 was reported `act_now · invocation` purely
+    # on hits in `*_test.py` files, a false actionable claim. Both the underscore and the
+    # trailing dot are required, so `latest.py` and `manifest_test_data.py` are unaffected.
+    "_test.",
     ".test.",
     ".spec.",
     ".servertest.",

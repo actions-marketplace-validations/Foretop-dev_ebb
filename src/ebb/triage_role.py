@@ -237,19 +237,47 @@ _CATALOG_SYMBOL_RE = re.compile(r"(_MODELS$|^SUPPORTED_|_CHOICES$|_OPTIONS$)", r
 _HISTORICAL_SYMBOL_RE = re.compile(r"(_PRICING$|_COST|_RATES$|LEGACY|DEPRECATED|_HISTORY$)", re.I)
 _DEFAULT_SYMBOL_RE = re.compile(r"(^DEFAULT_|_DEFAULT$)", re.I)
 _VALID_IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-_MODEL_KEY_NAMES = {"model", "model_name", "model_id", "engine"}
+_MODEL_KEY_WORDS = {"model", "engine", "deployment"}
+"""Whole words that make a symbol a model-carrying key.
+
+R17: this used to be `{"model", "model_name", "model_id", "engine"}`, compared by whole-string
+equality, so it recognized snake_case and nothing else. `"modelName"` — the dominant convention
+across the entire JS/TS ecosystem — missed, fell to AMBIGUOUS, and AMBIGUOUS can never promote a
+group out of the review lane. Reproduced live: every already-retired OpenAI and Anthropic model
+pinned in Langfuse's real committed config sat in `review · usage context unclear`, including
+`claude-2.0`, retired 2025-07-21.
+
+Matching is over word tokens rather than substrings, which is what keeps the counterweight
+honest: `matchPattern`, `https`, `agent` and `name` all appear on lines carrying a real model id
+in the same repositories and must keep failing, and `remodel`/`modelling` must not match a
+`model` token they only contain. Counted in the real langchain/langfuse trees before choosing
+the rule: modelName 118, tokenizerModel 63, model_name 18, gen_ai.request.model 15 (the OTel
+semantic convention), llm.model_name 13, provided_model_name 12 — against matchPattern 126,
+https 111, agent 66, name 32 on the other side."""
+
+_SYMBOL_WORD_RE = re.compile(r"[A-Z]+(?![a-z])|[A-Z][a-z]+|[a-z]+|\d+")
+
+
+def _symbol_words(symbol: str) -> set[str]:
+    """Word tokens of a symbol, splitting camelCase, snake_case, dots and hyphens alike, so
+    `modelName`, `provided_model_name`, `gen_ai.request.model` and `ANTHROPIC_MODEL` all yield a
+    `model` token while `matchPattern` and `modelling` do not."""
+    return {word.lower() for word in _SYMBOL_WORD_RE.findall(symbol)}
 
 
 def _classify_by_symbol_family(
     symbol: str, *, bare_model_role: UsageRole, fallback: tuple[UsageRole, Confidence]
 ) -> tuple[UsageRole, Confidence]:
+    # Catalog and historical run first and must keep doing so: `MODEL_PRICING` carries a `model`
+    # token but is a price table, not a live configuration, and reading it as something to
+    # migrate would be a false actionable finding.
     if _CATALOG_SYMBOL_RE.search(symbol):
         return UsageRole.CATALOG, Confidence.PROBABLE
     if _HISTORICAL_SYMBOL_RE.search(symbol):
         return UsageRole.HISTORICAL_CATALOG, Confidence.PROBABLE
     if _DEFAULT_SYMBOL_RE.search(symbol):
         return UsageRole.CONFIGURATION, Confidence.PROBABLE
-    if symbol.lower() in _MODEL_KEY_NAMES:
+    if _symbol_words(symbol) & _MODEL_KEY_WORDS:
         return bare_model_role, Confidence.PROBABLE
     return fallback
 
@@ -334,7 +362,10 @@ def _call_name(func: ast.expr) -> str | None:
 
 def _call_suggests_invocation(call: ast.Call) -> bool:
     for kw in call.keywords:
-        if kw.arg and kw.arg.lower() in _MODEL_KEY_NAMES:
+        # Same word-token rule the symbol families use (R17) — a Python SDK keyword is
+        # `model=`/`model_name=` far more often than camelCase, but `deployment_name=`
+        # (Azure OpenAI's own argument) was missed by the old exact-name set.
+        if kw.arg and _symbol_words(kw.arg) & _MODEL_KEY_WORDS:
             return True
     name = _call_name(call.func)
     return name is not None and name.lower() in _INVOCATION_CALL_NAMES

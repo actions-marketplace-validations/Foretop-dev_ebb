@@ -65,7 +65,7 @@ runs:
         if [ -n "${{ inputs.fail-on }}" ]; then
           args+=(--fail-on "${{ inputs.fail-on }}")
         fi
-        uvx foretop-ebb==0.2.0 "${args[@]}"
+        uvx foretop-ebb==0.2.1 "${args[@]}"
         echo "exit-code=$?" >> "$GITHUB_OUTPUT"
 
     - name: Render PR comment body
@@ -76,7 +76,7 @@ runs:
         if [ -n "${{ inputs.registry-dir }}" ]; then
           args+=(--registry-dir "${{ inputs.registry-dir }}")
         fi
-        uvx foretop-ebb==0.2.0 "${args[@]}" > ebb-comment-body.md
+        uvx foretop-ebb==0.2.1 "${args[@]}" > ebb-comment-body.md
 
     # Find-and-edit by an HTML marker, never post a second comment on repeat pushes
     # (CLAUDE_CODE_PLAN.md Session 8's explicit requirement) — see scripts/upsert_pr_comment.sh.

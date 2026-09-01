@@ -101,3 +101,70 @@ def test_out_of_range_line_number_is_unknown_not_a_crash() -> None:
     )
     assert role is UsageRole.UNKNOWN
     assert confidence is Confidence.AMBIGUOUS
+
+
+def test_camel_case_and_dotted_model_keys_are_recognised(tmp_path: Path) -> None:
+    """R17: `_MODEL_KEY_NAMES` matched only snake_case (`model`, `model_name`, `model_id`,
+    `engine`), so `"modelName"` — the dominant convention in the entire JS/TS ecosystem — fell
+    to (configuration, ambiguous), and ambiguous can never promote a group out of the review
+    lane. Reproduced live: every one of Langfuse's already-retired OpenAI and Anthropic models
+    sat in `review · usage context unclear` despite being pinned in a real committed config,
+    including `claude-2.0`, retired 2025-07-21.
+
+    Every key below was counted in the real langchain/langfuse trees, not invented:
+    modelName (118), tokenizerModel (63), model_name (18), gen_ai.request.model (15, the OTel
+    semantic convention), llm.model_name (13), provided_model_name (12)."""
+    config = tmp_path / "models.json"
+    for symbol in (
+        "modelName",
+        "tokenizerModel",
+        "model_name",
+        "provided_model_name",
+        "llm.model_name",
+        "gen_ai.request.model",
+        "ANTHROPIC_MODEL",
+        "deploymentName",
+    ):
+        config.write_text(f'{{\n  "{symbol}": "gpt-4o"\n}}\n', encoding="utf-8")
+        role, confidence = classify_usage_role(
+            repo_root=tmp_path, source_uri="models.json", line=2, matched_text="gpt-4o"
+        )
+        assert role is UsageRole.CONFIGURATION, f"{symbol} classified as {role}"
+        assert confidence is Confidence.PROBABLE, f"{symbol} was only {confidence}"
+
+
+def test_a_key_that_merely_contains_a_model_shaped_word_is_not_a_model_key(
+    tmp_path: Path,
+) -> None:
+    """The counterweight to the test above, and the reason this matches whole words rather than
+    a substring. Every key here was also counted in those same real trees and sits next to a
+    real model id: matchPattern (126), https (111, junk lifted out of URLs), agent (66),
+    name (32). Promoting these would manufacture actionable findings out of noise, which is
+    worse than leaving them ambiguous."""
+    config = tmp_path / "models.json"
+    for symbol in ("matchPattern", "https", "agent", "name", "type", "remodel", "modelling"):
+        config.write_text(f'{{\n  "{symbol}": "gpt-4o"\n}}\n', encoding="utf-8")
+        _role, confidence = classify_usage_role(
+            repo_root=tmp_path, source_uri="models.json", line=2, matched_text="gpt-4o"
+        )
+        assert confidence is Confidence.AMBIGUOUS, f"{symbol} was promoted to {confidence}"
+
+
+def test_catalog_and_historical_keys_still_win_over_the_model_key_rule(
+    tmp_path: Path,
+) -> None:
+    """`MODEL_PRICING` contains "model" but is a price table, not a live configuration — the
+    historical/catalog rules run first and must keep doing so, or a pricing table would start
+    reading as something to migrate."""
+    config = tmp_path / "models.json"
+    config.write_text('{\n  "MODEL_PRICING": "gpt-4o"\n}\n', encoding="utf-8")
+    role, _ = classify_usage_role(
+        repo_root=tmp_path, source_uri="models.json", line=2, matched_text="gpt-4o"
+    )
+    assert role is UsageRole.HISTORICAL_CATALOG
+
+    config.write_text('{\n  "SUPPORTED_MODELS": "gpt-4o"\n}\n', encoding="utf-8")
+    role, _ = classify_usage_role(
+        repo_root=tmp_path, source_uri="models.json", line=2, matched_text="gpt-4o"
+    )
+    assert role is UsageRole.CATALOG

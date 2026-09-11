@@ -17,6 +17,15 @@ class RawMatch:
 
     path: Path
     line: int
+    column: int
+    """0-based offset of the match within its line.
+
+    Line alone does not locate a match. `langfuse/langfuse` has a 6,660-character line holding a
+    minified JSON blob with `gpt-5` in it forty-six times; reporting all of them as "line 1475"
+    made them indistinguishable to a reader *and* to the Hub, which stored one row for the lot.
+    Kept out of `identity` like every other positional field (SUITE_ARCHITECTURE.md §3.1) — it
+    locates an occurrence, it does not name one.
+    """
     matched_text: str
     symbol: str
 

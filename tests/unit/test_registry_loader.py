@@ -163,9 +163,9 @@ def test_the_real_registry_files_all_load_and_pass_validation() -> None:
     paths = sorted(REAL_REGISTRY_DIR.glob("*.yaml"))
     assert len(paths) == 5, "expected openai, anthropic, google, bedrock, cohere .yaml"
 
-    registry = load_registry(paths, today=date(2026, 8, 31))
+    registry = load_registry(paths, today=date(2026, 9, 8))
 
     assert len(registry.entries) > 0
     for entry in registry.entries:
         assert entry.source_url.startswith("https://")
-        assert entry.verified_at <= date(2026, 8, 31)
+        assert entry.verified_at <= date(2026, 9, 8)

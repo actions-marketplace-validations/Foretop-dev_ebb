@@ -165,33 +165,33 @@
   provider: anthropic
   announced_at: 2024-09-04
   shutdown_at: 2024-11-06
-  replacement_id: claude-opus-4-8
+  replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: claude-1.1
   provider: anthropic
   announced_at: 2024-09-04
   shutdown_at: 2024-11-06
-  replacement_id: claude-opus-4-8
+  replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: claude-1.2
   provider: anthropic
   announced_at: 2024-09-04
   shutdown_at: 2024-11-06
-  replacement_id: claude-opus-4-8
+  replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: claude-1.3
   provider: anthropic
   announced_at: 2024-09-04
   shutdown_at: 2024-11-06
-  replacement_id: claude-opus-4-8
+  replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 # Current, actively-supported models — no shutdown_at, so verdict.py resolves them to CLEAR
 # rather than UNKNOWN. Verified live against the "Active" table at

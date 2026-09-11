@@ -39,6 +39,7 @@ def scan_lines(path: Path, content: str) -> list[RawMatch]:
                 RawMatch(
                     path=path,
                     line=lineno,
+                    column=m.start(),
                     matched_text=m.group(0),
                     symbol=nearest_symbol(line, m.start()),
                 )

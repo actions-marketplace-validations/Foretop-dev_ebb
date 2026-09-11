@@ -14,7 +14,7 @@ nothing") â€” genuinely different, not merely similar, `SUITE_ARCHITECTURE.md` Â
 staying a separate implementation.
 """
 
-from keel.finding import Finding, Severity
+from keel.finding import Finding, Severity, parse_locator
 
 SCHEMA_URI = (
     "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
@@ -47,8 +47,16 @@ def render_sarif(
             physical_location: dict[str, object] = {
                 "artifactLocation": {"uri": evidence.source_uri}
             }
-            if evidence.locator is not None and evidence.locator.isdigit():
-                physical_location["region"] = {"startLine": int(evidence.locator)}
+            # `isdigit()` used to guard this, which silently dropped the region the moment a
+            # locator carried a column ("1475:2087"). `parse_locator` is the one place that
+            # knows the shape.
+            line, column = parse_locator(evidence.locator)
+            if line is not None:
+                region: dict[str, int] = {"startLine": line}
+                if column is not None:
+                    # SARIF columns are 1-based; ebb reports a 0-based offset.
+                    region["startColumn"] = column + 1
+                physical_location["region"] = region
             locations.append({"physicalLocation": physical_location})
 
         results.append(

@@ -200,3 +200,106 @@ def test_a_filename_merely_containing_test_is_not_a_test_file(tmp_path: Path) ->
             repo_root=tmp_path, source_uri=name, line=1, matched_text="gpt-4o"
         )
         assert role is not UsageRole.TEST_FIXTURE, f"{name} was wrongly called a test file"
+
+
+# --- R30 Phase 2: historical pricing catalogs are not configuration ------------------------------
+
+
+def test_the_audited_pricing_catalog_is_not_actionable(tmp_path: Path) -> None:
+    """The reported defect: `default-model-prices.json` was classified `configuration`, an
+    actionable role, so a retired model in a *price table* joined an Act now group.
+
+    A pricing table records what models cost. It does not select one. The only reason it read
+    as configuration is the word "default" in its filename, which the content heuristic weighted
+    above what the file actually is.
+    """
+    target = tmp_path / "default-model-prices.json"
+    target.write_text('{\n "a": 1,\n "gpt-3.5-turbo-0301": {"input": 0.0015}\n}\n')
+
+    role, confidence = classify_usage_role(
+        repo_root=tmp_path,
+        source_uri="default-model-prices.json",
+        line=3,
+        matched_text="gpt-3.5-turbo-0301",
+    )
+
+    assert role is UsageRole.HISTORICAL_CATALOG
+    assert confidence is Confidence.PROBABLE
+
+
+def test_ecosystem_pricing_catalogs_are_recognised(tmp_path: Path) -> None:
+    """litellm's `model_prices_and_context_window.json` is the file most likely to appear in a
+    real repository and produce a page of false urgency."""
+    (tmp_path / "litellm").mkdir()
+    target = tmp_path / "litellm" / "model_prices_and_context_window.json"
+    target.write_text('{\n "a": 1,\n "gpt-3.5-turbo-0301": {"input": 0.0015}\n}\n')
+
+    role, _confidence = classify_usage_role(
+        repo_root=tmp_path,
+        source_uri="litellm/model_prices_and_context_window.json",
+        line=3,
+        matched_text="gpt-3.5-turbo-0301",
+    )
+
+    assert role is UsageRole.HISTORICAL_CATALOG
+
+
+def test_an_unrelated_rates_file_is_not_swept_in(tmp_path: Path) -> None:
+    """The over-reach this rule invites. An exchange-rate table or a rate-limit config shares a
+    word with a pricing catalog and nothing else, so `model`/`llm`/`token` must also appear
+    before the filename is treated as authoritative."""
+    target = tmp_path / "rates.json"
+    target.write_text('{\n "a": 1,\n "usd": 1.1\n}\n')
+
+    role, _confidence = classify_usage_role(
+        repo_root=tmp_path, source_uri="rates.json", line=3, matched_text="gpt-4"
+    )
+
+    assert role is not UsageRole.HISTORICAL_CATALOG
+
+
+def test_a_real_model_configuration_stays_actionable(tmp_path: Path) -> None:
+    """The regression that would matter most: silencing genuine configuration would hide the
+    findings the product exists to report, which is worse than the false urgency being fixed."""
+    (tmp_path / "config").mkdir()
+    target = tmp_path / "config" / "models.json"
+    target.write_text('{\n "a": 1,\n "model": "gpt-3.5-turbo-0301"\n}\n')
+
+    role, _confidence = classify_usage_role(
+        repo_root=tmp_path,
+        source_uri="config/models.json",
+        line=3,
+        matched_text="gpt-3.5-turbo-0301",
+    )
+
+    assert role is UsageRole.CONFIGURATION
+
+
+def test_a_repository_override_still_wins_over_the_filename(tmp_path: Path) -> None:
+    """ "Override" means override. A repository that genuinely drives runtime selection from a
+    file named like a price table must be able to say so, or the rule becomes a trap."""
+    (tmp_path / ".foretop").mkdir()
+    (tmp_path / ".foretop" / "usage-roles.yaml").write_text(
+        "- path: default-model-prices.json\n  usage_role: invocation\n"
+    )
+    (tmp_path / "default-model-prices.json").write_text(
+        '{\n "a": 1,\n "gpt-4": {"input": 0.03}\n}\n'
+    )
+
+    role, confidence = classify_usage_role(
+        repo_root=tmp_path,
+        source_uri="default-model-prices.json",
+        line=3,
+        matched_text="gpt-4",
+    )
+
+    assert role is UsageRole.INVOCATION
+    assert confidence is Confidence.CERTAIN
+
+
+def test_historical_catalogs_are_never_an_actionable_role() -> None:
+    """The lane rule this classification exists to feed: `hub`/`ebb` triage must keep these out
+    of Act now and Plan entirely, not merely rank them lower."""
+    from ebb.triage import _ACTIONABLE_ROLES
+
+    assert UsageRole.HISTORICAL_CATALOG not in _ACTIONABLE_ROLES

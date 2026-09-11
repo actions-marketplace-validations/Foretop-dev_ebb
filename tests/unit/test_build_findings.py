@@ -50,7 +50,8 @@ def test_a_retired_model_produces_a_break_finding(tmp_path: Path) -> None:
     assert len(finding.identity) == 16
     assert len(finding.evidence) == 1
     assert finding.evidence[0].source_uri == "app.py"
-    assert finding.evidence[0].locator == "1"
+    # "line:column", not just the line. `MODEL = "gpt-4-turbo"` puts the match at offset 9.
+    assert finding.evidence[0].locator == "1:9"
     assert finding.evidence[0].excerpt == "gpt-4-turbo"
 
 
@@ -124,3 +125,36 @@ def test_every_finding_shares_one_run_id(tmp_path: Path) -> None:
     findings = build_findings(tmp_path, registry, today=TODAY)
 
     assert len({f.first_seen_run for f in findings}) == 1
+
+
+def test_two_matches_on_one_line_get_different_locators(tmp_path: Path) -> None:
+    """R30 finding #3, at its source.
+
+    `langfuse/langfuse` has a 6,660-character line — a minified JSON blob inside a shell
+    `printf` — containing `gpt-5` forty-six times. Reporting every one of them as "line 1475"
+    made them indistinguishable to a reader, and to the Hub, whose evidence fingerprint stored a
+    single row for the lot while the published case study counted all fourteen in that group.
+    The column is what tells them apart.
+    """
+    (tmp_path / "app.py").write_text('X = ["gpt-4-turbo", "gpt-4-turbo"]\n')
+
+    registry = make_registry(make_entry(canonical_id="gpt-4-turbo", shutdown_at=None))
+
+    findings = build_findings(tmp_path, registry, today=TODAY)
+
+    locators = [f.evidence[0].locator for f in findings]
+    assert len(locators) == 2
+    assert len(set(locators)) == 2, f"both matches reported the same place: {locators}"
+    assert all(loc.startswith("1:") for loc in locators)
+
+
+def test_the_column_never_enters_identity(tmp_path: Path) -> None:
+    """The identity invariant: positional data locates an occurrence, it must not name one.
+    Two matches of the same model in one file are the same finding in two places."""
+    (tmp_path / "app.py").write_text('X = ["gpt-4-turbo", "gpt-4-turbo"]\n')
+
+    registry = make_registry(make_entry(canonical_id="gpt-4-turbo", shutdown_at=None))
+
+    findings = build_findings(tmp_path, registry, today=TODAY)
+
+    assert len({f.identity for f in findings}) == 1

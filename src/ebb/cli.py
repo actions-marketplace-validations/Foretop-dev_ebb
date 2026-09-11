@@ -7,9 +7,11 @@ import typer
 from keel.gate import (
     GateFetchError,
     GateFileError,
+    NoBaselineError,
     gate_identities,
     load_local_gate,
     maybe_fetch_gate,
+    select_baseline,
     summarize,
 )
 from keel.render.triage_json import render_triage_json
@@ -114,6 +116,12 @@ def scan(
         "exclude matching findings from --fail-on's decision. Off by default; a no-op unless "
         "--fail-on is also given.",
     ),
+    baseline_name: str | None = typer.Option(
+        None,
+        "--baseline",
+        help="Compare against the named hub baseline and fail if it does not exist. Without "
+        "it, --gate fails on every finding that currently qualifies. Requires --gate.",
+    ),
     baseline_file: Path | None = typer.Option(  # noqa: B008
         None,
         "--baseline-file",
@@ -137,6 +145,9 @@ def scan(
     """
     if fmt not in _FORMATS:
         error_console.print(f"Unknown --format {fmt!r}. Choose one of: {', '.join(_FORMATS)}.")
+        raise typer.Exit(code=2)
+    if baseline_name and not gate:
+        error_console.print("--baseline requires --gate.")
         raise typer.Exit(code=2)
     if gate and (baseline_file or suppressions_file):
         error_console.print(
@@ -202,8 +213,17 @@ def scan(
                 error_console.print(str(exc))
                 raise typer.Exit(code=2) from exc
             assert gate_response is not None  # enabled=True always returns a GateResponse
+            try:
+                # Refuses rather than degrading to "nothing is baselined". Both are safe —
+                # neither weakens the gate — but only one tells somebody their CI has been
+                # comparing against a baseline that does not exist.
+                selected = select_baseline(gate_response, baseline_name)
+            except NoBaselineError as exc:
+                error_console.print(str(exc))
+                raise typer.Exit(code=2) from exc
+            gate_response = gate_response.model_copy(update={"baseline": selected})
             result = gate_identities(candidates, gate_response, today=datetime.now(UTC).date())
-            print(summarize(result))
+            print(summarize(result, gate=gate_response))
             candidates -= result.excluded
         if candidates:
             raise typer.Exit(code=1)

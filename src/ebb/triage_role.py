@@ -89,6 +89,14 @@ def classify_usage_role(
     if suffix in (".ts", ".tsx"):
         return _classify_typescript(line_text, matched_text)
     if suffix in (".json", ".yaml", ".yml", ".toml"):
+        # For a *data* file the filename is stronger evidence than any key inside it. An
+        # audited group put `default-model-prices.json` in a configuration group — a pricing
+        # table is a historical record of what models cost, not a runtime selection, and the
+        # only reason it read as configuration is the word "default" in its name. The check
+        # runs before the content heuristic precisely because that heuristic is what got it
+        # wrong.
+        if _is_historical_catalog_file(full_path.name):
+            return UsageRole.HISTORICAL_CATALOG, Confidence.PROBABLE
         return _classify_structured(line_text, matched_text)
     if full_path.name == "Dockerfile" or full_path.name.startswith("Dockerfile."):
         return UsageRole.CONFIGURATION, Confidence.PROBABLE
@@ -96,6 +104,32 @@ def classify_usage_role(
         return UsageRole.CONFIGURATION, Confidence.PROBABLE
 
     return UsageRole.UNKNOWN, Confidence.AMBIGUOUS
+
+
+_HISTORICAL_CATALOG_FILE_RE = re.compile(r"(price|pricing|cost|costs|rate|rates|tariff)", re.I)
+"""Filenames whose contents are a record of what models cost, not a choice of which to call.
+
+Scoped to structured data files only (`.json`/`.yaml`/`.yml`/`.toml`) by its single caller. A
+`pricing.py` module can genuinely select a model at runtime; a `prices.json` cannot — it has no
+control flow. That distinction is the whole justification for treating the filename as
+authoritative here and nowhere else.
+
+PROBABLE, never CERTAIN: a repository is free to drive real behaviour from a file with any name,
+and `.foretop/usage-roles.yaml` is the way to say so. Certainty here would make the override
+pointless.
+"""
+
+
+def _is_historical_catalog_file(name: str) -> bool:
+    """Whether a data file's name says it records prices rather than selects a model.
+
+    `model` is required alongside the pricing word so that an unrelated `rates.json` — an
+    exchange-rate table, a rate-limit config — is not swept in on the strength of one word.
+    """
+    lowered = name.lower()
+    if not _HISTORICAL_CATALOG_FILE_RE.search(lowered):
+        return False
+    return "model" in lowered or "llm" in lowered or "token" in lowered
 
 
 # ---------------------------------------------------------------- repo-config override

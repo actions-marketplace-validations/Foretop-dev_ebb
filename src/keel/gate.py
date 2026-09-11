@@ -95,12 +95,46 @@ def apply_gate(candidates: set[str], gate: GateResponse, *, today: date) -> froz
     return frozenset(candidates) - result.excluded
 
 
-def summarize(result: GateResult) -> str:
+class NoBaselineError(Exception):
+    """A named baseline was asked for and the hub has no baseline by that name.
+
+    Raised rather than degrading to "nothing is baselined", which is the failure this exists to
+    stop. Both behaviours produce a strict gate, so neither is *unsafe* — but only one of them
+    tells a user that the baseline they thought they were comparing against does not exist.
+    Silently gating against nothing is how somebody discovers, weeks later, that a name has been
+    misspelled in CI the whole time.
+    """
+
+
+def select_baseline(gate: GateResponse, requested: str | None) -> Baseline | None:
+    """The baseline this run should compare against.
+
+    `None` means the caller asked for the "fail on everything currently qualifying" mode, which
+    is the honest default and needs no baseline at all. A *name* is a claim that a specific
+    baseline exists, and this refuses to quietly disagree with it.
+    """
+    if requested is None:
+        return gate.baseline
+    if gate.baseline is not None and gate.baseline.name == requested:
+        return gate.baseline
+    raise NoBaselineError(
+        f"no baseline named {requested!r} is configured for this organisation. "
+        "Create one at /baseline in the hub, or drop --baseline to fail on every finding "
+        "that currently qualifies."
+    )
+
+
+def summarize(result: GateResult, *, gate: GateResponse | None = None) -> str:
     """One line, printed alongside a CLI's normal output whenever --gate was used — the same
     transparency `maybe_report` already gives the outbound side (`keel.report`'s own "always
     prints the exact payload" rule), applied to the inbound side: a reader must be able to see
     what was excluded and why, not just a lower exit code."""
     if not result.excluded:
+        # "No baseline is configured" and "a baseline matched nothing" produced the same line
+        # here, which is exactly the reading a user cannot afford to get wrong: one of them
+        # means their baseline is working and empty, the other means it does not exist.
+        if gate is not None and gate.baseline is None and not gate.suppressions:
+            return "gate: no baseline or suppressions configured — nothing excluded"
         return "gate: nothing excluded"
     baseline_count = len(result.baseline_hits)
     suppression_count = len(result.suppression_hits)

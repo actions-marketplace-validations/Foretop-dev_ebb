@@ -268,3 +268,80 @@ def test_ancient_anthropic_snapshots_are_curated_not_just_the_one_survivor() -> 
         resolution = resolve(reference, registry)
         assert isinstance(resolution, Resolved), f"{reference} did not resolve at all"
         assert resolution.entry.shutdown_at is not None
+
+
+def test_september_registry_refresh_adds_each_reviewed_model_retirement() -> None:
+    """Provider pages were reviewed on 2026-09-08; APIs, headers, and generic product names
+    emitted by the extraction candidate pass are intentionally excluded from model data."""
+    registry = _load_real_registry()
+    expected_shutdowns = {
+        "whisper-1": date(2027, 2, 26),
+        "gpt-4o-transcribe": date(2027, 2, 26),
+        "gpt-4o-mini-transcribe": date(2027, 2, 26),
+        "gpt-4o-transcribe-diarize": date(2027, 2, 26),
+        "gpt-realtime": date(2027, 1, 20),
+        "gpt-audio": date(2027, 1, 20),
+        "gpt-4o-audio": date(2027, 1, 20),
+        "gpt-4o-realtime": date(2027, 1, 20),
+        "gpt-realtime-mini": date(2027, 1, 20),
+        "gpt-audio-mini": date(2027, 1, 20),
+        "gpt-4o-mini-realtime": date(2027, 1, 20),
+        "gpt-4o-mini-audio": date(2027, 1, 20),
+        "gpt-4o-mini-transcribe-2025-03-20": date(2027, 1, 20),
+        "gpt-5-pro-2025-10-06": date(2026, 12, 11),
+        "gpt-image-1-mini": date(2026, 12, 1),
+        "gpt-image-1.5": date(2026, 12, 1),
+        "chatgpt-image-latest": date(2026, 12, 1),
+        "gpt-image-1": date(2026, 10, 23),
+        "ft-o4-mini-2025-04-16": date(2026, 10, 23),
+        "ft-gpt-3.5-turbo": date(2026, 10, 23),
+        "ft-gpt-4": date(2026, 10, 23),
+        "ft-gpt-4.1-nano-2025-04-14": date(2026, 10, 23),
+        "ft-babbage-002": date(2026, 10, 23),
+        "ft-davinci-002": date(2026, 10, 23),
+        "sora-2": date(2026, 9, 24),
+        "sora-2-pro": date(2026, 9, 24),
+        "sora-2-2025-10-06": date(2026, 9, 24),
+        "sora-2-2025-12-08": date(2026, 9, 24),
+        "sora-2-pro-2025-10-06": date(2026, 9, 24),
+        "gpt-3.5-turbo-instruct": date(2026, 9, 28),
+        "babbage-002": date(2026, 9, 28),
+        "davinci-002": date(2026, 9, 28),
+        "gemini-omni-flash-preview": date(2026, 9, 30),
+        "command-r-03-2024": date(2025, 9, 15),
+        "command-r-plus-04-2024": date(2025, 9, 15),
+        "rerank-english-v2.0": date(2025, 4, 30),
+        "rerank-multilingual-v2.0": date(2025, 4, 30),
+    }
+    for reference, shutdown_at in expected_shutdowns.items():
+        resolution = resolve(reference, registry)
+        assert isinstance(resolution, Resolved), f"{reference} did not resolve at all"
+        assert resolution.entry.shutdown_at == shutdown_at
+
+
+def test_september_registry_refresh_corrects_reviewed_metadata_without_rewriting_history() -> None:
+    registry = _load_real_registry()
+    for reference in ("claude-1.0", "claude-1.1", "claude-1.2", "claude-1.3"):
+        resolution = resolve(reference, registry)
+        assert isinstance(resolution, Resolved)
+        assert resolution.entry.replacement_id == "claude-haiku-4-5-20251001"
+
+    for reference in ("gemini-2.5-pro-preview-03-25", "gemini-2.5-pro-preview-05-06"):
+        resolution = resolve(reference, registry)
+        assert isinstance(resolution, Resolved)
+        assert resolution.entry.shutdown_at == date(2025, 12, 2)
+        assert resolution.entry.replacement_id == "gemini-2.5-pro"
+
+    bedrock = resolve("ai21.jamba-1-5-large-v1:0", registry)
+    assert isinstance(bedrock, Resolved)
+    assert bedrock.entry.announced_at == date(2026, 5, 26)
+
+    openai_replacements = {
+        "o1-2024-12-17": "gpt-5.6-sol",
+        "gpt-4-0314": "gpt-5",
+        "gpt-4-0125-preview": "gpt-5",
+    }
+    for reference, replacement_id in openai_replacements.items():
+        resolution = resolve(reference, registry)
+        assert isinstance(resolution, Resolved)
+        assert resolution.entry.replacement_id == replacement_id

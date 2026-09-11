@@ -49,9 +49,257 @@
   provider: openai
   announced_at: 2026-04-22
   shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+# R33: upcoming model retirements reviewed against the live provider page on 2026-09-08.
+- canonical_id: whisper-1
+  provider: openai
+  announced_at: 2026-08-26
+  shutdown_at: 2027-02-26
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-transcribe
+  provider: openai
+  announced_at: 2026-08-26
+  shutdown_at: 2027-02-26
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-mini-transcribe
+  provider: openai
+  announced_at: 2026-08-26
+  shutdown_at: 2027-02-26
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-transcribe-diarize
+  provider: openai
+  announced_at: 2026-08-26
+  shutdown_at: 2027-02-26
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-realtime
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-realtime-2.1
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-audio
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-audio-1.5
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-audio
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-audio-1.5
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-realtime
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-realtime-2.1
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-realtime-mini
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-realtime-2.1-mini
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-audio-mini
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-audio-1.5
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-mini-realtime
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-realtime-2.1-mini
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-mini-audio
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-audio-1.5
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-4o-mini-transcribe-2025-03-20
+  provider: openai
+  announced_at: 2026-07-20
+  shutdown_at: 2027-01-20
+  replacement_id: gpt-4o-mini-transcribe-2025-12-15
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-5-pro-2025-10-06
+  provider: openai
+  announced_at: 2026-06-11
+  shutdown_at: 2026-12-11
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-image-1-mini
+  provider: openai
+  announced_at: 2026-06-02
+  shutdown_at: 2026-12-01
+  replacement_id: gpt-image-2
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-image-1.5
+  provider: openai
+  announced_at: 2026-06-02
+  shutdown_at: 2026-12-01
+  replacement_id: gpt-image-2
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: chatgpt-image-latest
+  provider: openai
+  announced_at: 2026-06-02
+  shutdown_at: 2026-12-01
+  replacement_id: gpt-image-2
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-image-1
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-image-2
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: ft-o4-mini-2025-04-16
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: ft-gpt-3.5-turbo
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: ft-gpt-4
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-sol
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: ft-gpt-4.1-nano-2025-04-14
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
   replacement_id: gpt-5.6-luna
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-09-08
+
+- canonical_id: ft-babbage-002
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: ft-davinci-002
+  provider: openai
+  announced_at: 2026-04-22
+  shutdown_at: 2026-10-23
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: sora-2
+  provider: openai
+  announced_at: 2026-03-24
+  shutdown_at: 2026-09-24
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: sora-2-pro
+  provider: openai
+  announced_at: 2026-03-24
+  shutdown_at: 2026-09-24
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: sora-2-2025-10-06
+  provider: openai
+  announced_at: 2026-03-24
+  shutdown_at: 2026-09-24
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: sora-2-2025-12-08
+  provider: openai
+  announced_at: 2026-03-24
+  shutdown_at: 2026-09-24
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: sora-2-pro-2025-10-06
+  provider: openai
+  announced_at: 2026-03-24
+  shutdown_at: 2026-09-24
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: gpt-3.5-turbo-instruct
+  provider: openai
+  announced_at: 2025-09-26
+  shutdown_at: 2026-09-28
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: babbage-002
+  provider: openai
+  announced_at: 2025-09-26
+  shutdown_at: 2026-09-28
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: davinci-002
+  provider: openai
+  announced_at: 2025-09-26
+  shutdown_at: 2026-09-28
+  replacement_id: gpt-5.6-terra
+  source_url: https://developers.openai.com/api/docs/deprecations
+  verified_at: 2026-09-08
 
 # Already retired (shutdown_at is in the past relative to verified_at) — resolve() must still
 # find these; a retired model is exactly the case ebb exists to catch before it's too late.
@@ -121,10 +369,11 @@
 
 - canonical_id: gpt-3.5-turbo-1106
   provider: openai
+  announced_at: 2025-09-26
   shutdown_at: 2026-09-28
   replacement_id: gpt-5.6-terra
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-3.5-turbo-0301
   provider: openai
@@ -135,10 +384,11 @@
 
 - canonical_id: gpt-3.5-turbo-0613
   provider: openai
+  announced_at: 2023-11-06
   shutdown_at: 2024-09-13
   replacement_id: gpt-3.5-turbo
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-4
   provider: openai
@@ -157,9 +407,9 @@
 - canonical_id: gpt-4-0125-preview
   provider: openai
   shutdown_at: 2026-03-26
-  replacement_id: gpt-5.6-sol
+  replacement_id: gpt-5
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-4-turbo-preview
   provider: openai
@@ -171,16 +421,17 @@
 - canonical_id: gpt-4-0314
   provider: openai
   shutdown_at: 2026-03-26
-  replacement_id: gpt-5.6-sol
+  replacement_id: gpt-5
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-4.1-nano
   provider: openai
+  announced_at: 2026-04-22
   shutdown_at: 2026-10-23
   replacement_id: gpt-5.6-luna
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-4.1-nano-2025-04-14
   provider: openai
@@ -191,24 +442,27 @@
 
 - canonical_id: gpt-5-2025-08-07
   provider: openai
+  announced_at: 2026-06-11
   shutdown_at: 2026-12-11
   replacement_id: gpt-5.6-sol
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-5-mini-2025-08-07
   provider: openai
+  announced_at: 2026-06-11
   shutdown_at: 2026-12-11
   replacement_id: gpt-5.6-terra
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: gpt-5-nano-2025-08-07
   provider: openai
+  announced_at: 2026-06-11
   shutdown_at: 2026-12-11
   replacement_id: gpt-5.6-luna
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: o1
   provider: openai
@@ -226,10 +480,11 @@
 
 - canonical_id: o1-pro-2025-03-19
   provider: openai
+  announced_at: 2026-04-22
   shutdown_at: 2026-10-23
   replacement_id: gpt-5.6-sol
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: o3-mini
   provider: openai
@@ -240,10 +495,11 @@
 
 - canonical_id: o3-mini-2025-01-31
   provider: openai
+  announced_at: 2026-04-22
   shutdown_at: 2026-10-23
   replacement_id: gpt-5.6-sol
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: o4-mini
   provider: openai
@@ -254,24 +510,27 @@
 
 - canonical_id: o4-mini-2025-04-16
   provider: openai
+  announced_at: 2026-04-22
   shutdown_at: 2026-10-23
   replacement_id: gpt-5.6-terra
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: o3-2025-04-16
   provider: openai
+  announced_at: 2026-06-11
   shutdown_at: 2026-12-11
   replacement_id: gpt-5.6-sol
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 - canonical_id: o3-pro-2025-06-10
   provider: openai
+  announced_at: 2026-06-11
   shutdown_at: 2026-12-11
   replacement_id: gpt-5.6-sol
   source_url: https://developers.openai.com/api/docs/deprecations
-  verified_at: 2026-08-31
+  verified_at: 2026-09-08
 
 # Current flagship — no shutdown_at. Confirmed live as "GPT-5.6 Sol (Model ID: gpt-5.6-sol,
 # alias: gpt-5.6)" on https://developers.openai.com/api/docs/models on 2026-08-31. Curated under

@@ -17,10 +17,12 @@ org-wide set is safe — no product can ever collide with another's identity.
 import os
 from dataclasses import dataclass
 from datetime import date, datetime
+from pathlib import Path
 
 import httpx
-from keel.report import DEFAULT_HUB_URL
-from pydantic import BaseModel, ConfigDict, Field
+import yaml
+from keel.report import DEFAULT_HUB_URL, DEFAULT_REPORT_TIMEOUT_SECONDS
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
 class Baseline(BaseModel):
@@ -93,12 +95,46 @@ def apply_gate(candidates: set[str], gate: GateResponse, *, today: date) -> froz
     return frozenset(candidates) - result.excluded
 
 
-def summarize(result: GateResult) -> str:
+class NoBaselineError(Exception):
+    """A named baseline was asked for and the hub has no baseline by that name.
+
+    Raised rather than degrading to "nothing is baselined", which is the failure this exists to
+    stop. Both behaviours produce a strict gate, so neither is *unsafe* — but only one of them
+    tells a user that the baseline they thought they were comparing against does not exist.
+    Silently gating against nothing is how somebody discovers, weeks later, that a name has been
+    misspelled in CI the whole time.
+    """
+
+
+def select_baseline(gate: GateResponse, requested: str | None) -> Baseline | None:
+    """The baseline this run should compare against.
+
+    `None` means the caller asked for the "fail on everything currently qualifying" mode, which
+    is the honest default and needs no baseline at all. A *name* is a claim that a specific
+    baseline exists, and this refuses to quietly disagree with it.
+    """
+    if requested is None:
+        return gate.baseline
+    if gate.baseline is not None and gate.baseline.name == requested:
+        return gate.baseline
+    raise NoBaselineError(
+        f"no baseline named {requested!r} is configured for this organisation. "
+        "Create one at /baseline in the hub, or drop --baseline to fail on every finding "
+        "that currently qualifies."
+    )
+
+
+def summarize(result: GateResult, *, gate: GateResponse | None = None) -> str:
     """One line, printed alongside a CLI's normal output whenever --gate was used — the same
     transparency `maybe_report` already gives the outbound side (`keel.report`'s own "always
     prints the exact payload" rule), applied to the inbound side: a reader must be able to see
     what was excluded and why, not just a lower exit code."""
     if not result.excluded:
+        # "No baseline is configured" and "a baseline matched nothing" produced the same line
+        # here, which is exactly the reading a user cannot afford to get wrong: one of them
+        # means their baseline is working and empty, the other means it does not exist.
+        if gate is not None and gate.baseline is None and not gate.suppressions:
+            return "gate: no baseline or suppressions configured — nothing excluded"
         return "gate: nothing excluded"
     baseline_count = len(result.baseline_hits)
     suppression_count = len(result.suppression_hits)
@@ -143,9 +179,66 @@ def maybe_fetch_gate(*, enabled: bool, client: httpx.Client | None = None) -> Ga
     hub_url = os.environ.get("FORETOP_HUB_URL", DEFAULT_HUB_URL)
 
     owns_client = client is None
-    client = client or httpx.Client(timeout=30.0)
+    client = client or httpx.Client(timeout=DEFAULT_REPORT_TIMEOUT_SECONDS)
     try:
         return fetch_gate(hub_url=hub_url, token=token, client=client)
     finally:
         if owns_client:
             client.close()
+
+
+class GateFileError(Exception):
+    """Raised when --baseline-file/--suppressions-file was explicitly given but the file
+    doesn't exist or doesn't parse — an explicit ask, so failing loudly is the same
+    "never silently skip a requested action" rule GateFetchError already applies to the
+    hosted-fetch path."""
+
+
+def _load_yaml(path: Path) -> object:
+    if not path.is_file():
+        raise GateFileError(f"{path}: does not exist")
+    try:
+        return yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise GateFileError(f"{path}: could not read as YAML ({exc})") from exc
+
+
+def load_local_baseline(path: Path | None) -> Baseline | None:
+    """The local, file-based equivalent of a hosted --gate's baseline half: same shape hub's own
+    hub/baseline.py already defines for hub's local web viewer (`name` + `identities`), reused
+    here as keel's own Baseline model so product CLIs never have to depend on hub itself
+    (SUITE_ARCHITECTURE.md §8 — hub isn't one of the four public mirrors)."""
+    if path is None:
+        return None
+    raw = _load_yaml(path)
+    try:
+        return Baseline.model_validate(raw)
+    except ValidationError as exc:
+        raise GateFileError(f"{path}: {exc}") from exc
+
+
+def load_local_suppressions(path: Path | None) -> list[Suppression]:
+    """The local, file-based equivalent of a hosted --gate's suppressions half: same shape
+    hub's own hub/suppressions.py already defines (a YAML list of identity/owner/reason/expiry
+    entries)."""
+    if path is None:
+        return []
+    raw = _load_yaml(path)
+    if not isinstance(raw, list):
+        raise GateFileError(f"{path}: expected a YAML list of suppressions")
+    suppressions: list[Suppression] = []
+    for i, entry in enumerate(raw):
+        try:
+            suppressions.append(Suppression.model_validate(entry))
+        except ValidationError as exc:
+            raise GateFileError(f"{path}[{i}]: {exc}") from exc
+    return suppressions
+
+
+def load_local_gate(*, baseline_path: Path | None, suppressions_path: Path | None) -> GateResponse:
+    """The one thing every CLI's --baseline-file/--suppressions-file pair calls — the local
+    counterpart to maybe_fetch_gate, needing no FORETOP_TOKEN and never making a network call."""
+    return GateResponse(
+        baseline=load_local_baseline(baseline_path),
+        suppressions=load_local_suppressions(suppressions_path),
+    )

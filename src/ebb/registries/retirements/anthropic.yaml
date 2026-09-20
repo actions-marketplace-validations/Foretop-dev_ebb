@@ -1,56 +1,80 @@
 # Anthropic model retirements.
 #
 # Source of truth: https://platform.claude.com/docs/en/about-claude/model-deprecations
+# Current (non-retired) models: https://platform.claude.com/docs/en/about-claude/models/overview
 # Dates are Anthropic-operated-platform dates (Claude API); Amazon Bedrock and Google Cloud
 # set their own retirement schedules for the same models and are out of scope here.
+#
+# R15: reproduced live scanning the real LangChain/Langfuse repos — 84%/77% of ebb's own
+# groups on those pages resolved to provider "unknown" because this file only ever curated
+# *retirement* facts, never the fact that a model is still current. A resolved entry with no
+# shutdown_at is already treated as CLEAR by verdict.py (SUITE_ARCHITECTURE.md §3), so the
+# entries below with no shutdown_at are not a new mechanism, just the missing data.
 
 - canonical_id: claude-opus-4-1-20250805
   provider: anthropic
+  aliases:
+  - claude-opus-4-1
+  - claude-opus-4.1
   announced_at: 2026-06-05
   shutdown_at: 2026-08-05
   replacement_id: claude-opus-4-8
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-sonnet-4-20250514
   provider: anthropic
+  aliases:
+  - claude-sonnet-4
   announced_at: 2026-04-14
   shutdown_at: 2026-06-15
   replacement_id: claude-sonnet-4-6
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-opus-4-20250514
   provider: anthropic
+  aliases:
+  - claude-opus-4
   announced_at: 2026-04-14
   shutdown_at: 2026-06-15
   replacement_id: claude-opus-4-8
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-3-7-sonnet-20250219
   provider: anthropic
+  aliases:
+  - claude-3-7-sonnet-latest
+  - claude-3.7-sonnet-latest
+  - claude-3.7-sonnet-20250219
   announced_at: 2025-10-28
   shutdown_at: 2026-02-19
   replacement_id: claude-sonnet-4-6
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-3-5-haiku-20241022
   provider: anthropic
+  aliases:
+  - claude-3-5-haiku
+  - claude-3-5-haiku-latest
+  - claude-3.5-haiku-latest
   announced_at: 2025-12-19
   shutdown_at: 2026-02-19
   replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-3-haiku-20240307
   provider: anthropic
+  aliases:
+  - claude-3-haiku
   announced_at: 2026-02-19
   shutdown_at: 2026-04-20
   replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-3-5-sonnet-20240620
   provider: anthropic
@@ -62,27 +86,46 @@
 
 - canonical_id: claude-3-5-sonnet-20241022
   provider: anthropic
+  aliases:
+  - claude-3-5-sonnet
+  - claude-3-5-sonnet-latest
+  - claude-3.5-sonnet-latest
+  - claude-3.5-sonnet-20241022
   announced_at: 2025-08-13
   shutdown_at: 2025-10-28
   replacement_id: claude-sonnet-4-6
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
+
+- canonical_id: claude-3-sonnet-20240229
+  provider: anthropic
+  aliases:
+  - claude-3-sonnet
+  announced_at: 2025-01-21
+  shutdown_at: 2025-07-21
+  replacement_id: claude-sonnet-4-6
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-08-31
 
 - canonical_id: claude-3-opus-20240229
   provider: anthropic
+  aliases:
+  - claude-3-opus
   announced_at: 2025-06-30
   shutdown_at: 2026-01-05
   replacement_id: claude-opus-4-8
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-2.0
   provider: anthropic
+  aliases:
+  - claude-2
   announced_at: 2025-01-21
   shutdown_at: 2025-07-21
   replacement_id: claude-opus-4-8
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
 
 - canonical_id: claude-2.1
   provider: anthropic
@@ -94,8 +137,129 @@
 
 - canonical_id: claude-instant-1.2
   provider: anthropic
+  aliases:
+  - claude-instant-1
   announced_at: 2024-09-04
   shutdown_at: 2024-11-06
   replacement_id: claude-haiku-4-5-20251001
   source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  verified_at: 2026-08-12
+  verified_at: 2026-08-31
+
+- canonical_id: claude-instant-1.0
+  provider: anthropic
+  announced_at: 2024-09-04
+  shutdown_at: 2024-11-06
+  replacement_id: claude-haiku-4-5-20251001
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: claude-instant-1.1
+  provider: anthropic
+  announced_at: 2024-09-04
+  shutdown_at: 2024-11-06
+  replacement_id: claude-haiku-4-5-20251001
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-08-31
+
+- canonical_id: claude-1.0
+  provider: anthropic
+  announced_at: 2024-09-04
+  shutdown_at: 2024-11-06
+  replacement_id: claude-haiku-4-5-20251001
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: claude-1.1
+  provider: anthropic
+  announced_at: 2024-09-04
+  shutdown_at: 2024-11-06
+  replacement_id: claude-haiku-4-5-20251001
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: claude-1.2
+  provider: anthropic
+  announced_at: 2024-09-04
+  shutdown_at: 2024-11-06
+  replacement_id: claude-haiku-4-5-20251001
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-09-08
+
+- canonical_id: claude-1.3
+  provider: anthropic
+  announced_at: 2024-09-04
+  shutdown_at: 2024-11-06
+  replacement_id: claude-haiku-4-5-20251001
+  source_url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  verified_at: 2026-09-08
+
+# Current, actively-supported models — no shutdown_at, so verdict.py resolves them to CLEAR
+# rather than UNKNOWN. Verified live against the "Active" table at
+# https://platform.claude.com/docs/en/about-claude/models/overview on 2026-08-31.
+
+- canonical_id: claude-fable-5
+  provider: anthropic
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-opus-5
+  provider: anthropic
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-sonnet-5
+  provider: anthropic
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-haiku-4-5-20251001
+  provider: anthropic
+  aliases:
+  - claude-haiku-4-5
+  - claude-haiku-4.5
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-opus-4-8
+  provider: anthropic
+  aliases:
+  - claude-opus-4.8
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-opus-4-7
+  provider: anthropic
+  aliases:
+  - claude-opus-4.7
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-opus-4-6
+  provider: anthropic
+  aliases:
+  - claude-opus-4.6
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-opus-4-5-20251101
+  provider: anthropic
+  aliases:
+  - claude-opus-4-5
+  - claude-opus-4.5
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-sonnet-4-6
+  provider: anthropic
+  aliases:
+  - claude-sonnet-4.6
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31
+
+- canonical_id: claude-sonnet-4-5-20250929
+  provider: anthropic
+  aliases:
+  - claude-sonnet-4-5
+  - claude-sonnet-4.5
+  source_url: https://platform.claude.com/docs/en/about-claude/models/overview
+  verified_at: 2026-08-31

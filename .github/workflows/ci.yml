@@ -26,3 +26,7 @@ jobs:
         env:
           FORCE_COLOR: "1"
           TERM: xterm-256color
+      - run: uv build -o dist
+      - run: uv venv .wheel-test
+      - run: uv pip install --python .wheel-test/bin/python dist/*.whl
+      - run: python scripts/check_ebb_distribution.py --python .wheel-test/bin/python

@@ -19,11 +19,26 @@ _OPENAI_SNAPSHOT_SUFFIX = r"(?:-\d{4}-\d{2}-\d{2}|-\d{4}(?:-preview)?|-preview)"
 # `4\.\d+` must precede bare `4`, or regex alternation truncates `gpt-4.1` to `gpt-4`.
 _OPENAI = (
     _START
-    + r"gpt-(?:4o|4\.\d+|4|3\.5|5(?:\.\d+)?)(?:-turbo|-mini|-nano)?"
+    + r"gpt-(?:4o|4\.\d+|4|3\.5|5(?:\.\d+)?)(?:-turbo(?:-instruct)?|-mini|-nano|-pro)?"
     + _OPENAI_SNAPSHOT_SUFFIX
     + r"?"
     + _END
 )
+_OPENAI_AUDIO = (
+    _START
+    + r"gpt-(?:(?:4o(?:-mini)?-(?:audio|realtime|transcribe(?:-diarize)?))|"
+    + r"(?:audio|realtime)(?:-mini)?)(?:-\d{4}-\d{2}-\d{2})?"
+    + _END
+)
+_OPENAI_IMAGE = _START + r"(?:gpt-image-1(?:-mini|\.5)?|chatgpt-image-latest)" + _END
+_OPENAI_FINE_TUNED = (
+    _START
+    + r"ft-(?:o4-mini(?:-\d{4}-\d{2}-\d{2})?|gpt-(?:3\.5-turbo|4)|"
+    + r"gpt-4\.1-nano-\d{4}-\d{2}-\d{2}|(?:babbage|davinci)-002)"
+    + _END
+)
+_OPENAI_SORA = _START + r"sora-2(?:-pro)?(?:-\d{4}-\d{2}-\d{2})?" + _END
+_OPENAI_LEGACY_COMPLETION = _START + r"(?:babbage|davinci)-002" + _END
 _OPENAI_O_SERIES = (
     _START + r"o[134](?:-preview|-mini|-pro)?" + _OPENAI_SNAPSHOT_SUFFIX + r"?" + _END
 )
@@ -44,6 +59,7 @@ _GOOGLE_GEMINI = (
     _START
     + r"gemini-(?:"
     + r"pro(?:-vision)?|"
+    + r"omni-[a-z0-9]+(?:[.-][a-z0-9]+)*|"
     + r"(?:embedding|live|robotics)-[a-z0-9]+(?:[.-][a-z0-9]+)*|"
     + r"\d+(?:\.\d+)?-[a-z0-9]+(?:[.-][a-z0-9]+)*"
     + r")"
@@ -71,7 +87,9 @@ _BEDROCK = (
 _COHERE = (
     _START
     + r"(?:c4ai-aya-(?:expanse|vision)-\d+b|"
-    + r"embed-(?:english(?:-light)?|multilingual)-v\d+\.\d+)"
+    + r"embed-(?:english(?:-light)?|multilingual)-v\d+\.\d+|"
+    + r"command-r(?:-plus)?(?:-\d{2}-\d{4})?|"
+    + r"rerank-(?:english|multilingual)-v\d+\.\d+)"
     + _END
 )
 
@@ -79,6 +97,11 @@ MODEL_ID_PATTERN = re.compile(
     "|".join(
         [
             _BEDROCK,
+            _OPENAI_AUDIO,
+            _OPENAI_IMAGE,
+            _OPENAI_FINE_TUNED,
+            _OPENAI_SORA,
+            _OPENAI_LEGACY_COMPLETION,
             _OPENAI,
             _OPENAI_O_SERIES,
             _OPENAI_EMBEDDING,

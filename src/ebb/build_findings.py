@@ -77,7 +77,7 @@ def build_finding(
 
     evidence = Evidence(
         source_uri=relative_path,
-        locator=str(match.line),
+        locator=f"{match.line}:{match.column}",
         excerpt=match.matched_text,
         retrieved_at=datetime.now(UTC),
         content_hash=content_hash,

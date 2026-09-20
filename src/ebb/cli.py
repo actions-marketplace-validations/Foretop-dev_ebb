@@ -4,7 +4,16 @@ from importlib import resources
 from pathlib import Path
 
 import typer
-from keel.gate import GateFetchError, gate_identities, maybe_fetch_gate, summarize
+from keel.gate import (
+    GateFetchError,
+    GateFileError,
+    NoBaselineError,
+    gate_identities,
+    load_local_gate,
+    maybe_fetch_gate,
+    select_baseline,
+    summarize,
+)
 from keel.render.triage_json import render_triage_json
 from keel.report import ReportError, maybe_report
 from keel.triage import TriageResult
@@ -107,6 +116,26 @@ def scan(
         "exclude matching findings from --fail-on's decision. Off by default; a no-op unless "
         "--fail-on is also given.",
     ),
+    baseline_name: str | None = typer.Option(
+        None,
+        "--baseline",
+        help="Compare against the named hub baseline and fail if it does not exist. Without "
+        "it, --gate fails on every finding that currently qualifies. Requires --gate.",
+    ),
+    baseline_file: Path | None = typer.Option(  # noqa: B008
+        None,
+        "--baseline-file",
+        help="Local, no-hosted-Hub equivalent of --gate's baseline half: a hand-editable YAML "
+        "file (name + identities) excluding matching findings from --fail-on's decision. "
+        "Cannot be combined with --gate.",
+    ),
+    suppressions_file: Path | None = typer.Option(  # noqa: B008
+        None,
+        "--suppressions-file",
+        help="Local, no-hosted-Hub equivalent of --gate's suppressions half: a hand-editable "
+        "YAML list (identity/owner/reason/expiry) excluding matching findings from "
+        "--fail-on's decision. Cannot be combined with --gate.",
+    ),
 ) -> None:
     """Scan a repository for model references and report their retirement status.
 
@@ -116,6 +145,14 @@ def scan(
     """
     if fmt not in _FORMATS:
         error_console.print(f"Unknown --format {fmt!r}. Choose one of: {', '.join(_FORMATS)}.")
+        raise typer.Exit(code=2)
+    if baseline_name and not gate:
+        error_console.print("--baseline requires --gate.")
+        raise typer.Exit(code=2)
+    if gate and (baseline_file or suppressions_file):
+        error_console.print(
+            "--gate cannot be combined with --baseline-file or --suppressions-file."
+        )
         raise typer.Exit(code=2)
 
     threshold: Severity | None = None
@@ -159,18 +196,34 @@ def scan(
         candidates = {
             f.identity for f in findings if _SEVERITY_ORDER.index(f.severity) >= threshold_rank
         }
-        # --gate is a no-op both when unset and when there's nothing --fail-on would flag
-        # anyway — no network call in either case, matching --report's own offline-by-default
-        # posture (MARKETING_BRIEF.md: "runs offline, no account").
-        if gate and candidates:
+        # --gate/--baseline-file/--suppressions-file are all a no-op both when unset and when
+        # there's nothing --fail-on would flag anyway — no network call in either case,
+        # matching --report's own offline-by-default posture (MARKETING_BRIEF.md: "runs
+        # offline, no account").
+        if (gate or baseline_file or suppressions_file) and candidates:
             try:
-                gate_response = maybe_fetch_gate(enabled=True)
-            except GateFetchError as exc:
+                gate_response = (
+                    maybe_fetch_gate(enabled=True)
+                    if gate
+                    else load_local_gate(
+                        baseline_path=baseline_file, suppressions_path=suppressions_file
+                    )
+                )
+            except (GateFetchError, GateFileError) as exc:
                 error_console.print(str(exc))
                 raise typer.Exit(code=2) from exc
             assert gate_response is not None  # enabled=True always returns a GateResponse
+            try:
+                # Refuses rather than degrading to "nothing is baselined". Both are safe —
+                # neither weakens the gate — but only one tells somebody their CI has been
+                # comparing against a baseline that does not exist.
+                selected = select_baseline(gate_response, baseline_name)
+            except NoBaselineError as exc:
+                error_console.print(str(exc))
+                raise typer.Exit(code=2) from exc
+            gate_response = gate_response.model_copy(update={"baseline": selected})
             result = gate_identities(candidates, gate_response, today=datetime.now(UTC).date())
-            print(summarize(result))
+            print(summarize(result, gate=gate_response))
             candidates -= result.excluded
         if candidates:
             raise typer.Exit(code=1)

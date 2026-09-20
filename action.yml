@@ -51,7 +51,7 @@ runs:
   using: "composite"
   steps:
     - name: Install uv
-      uses: astral-sh/setup-uv@v9.0.0
+      uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
 
     - name: Scan and emit PR annotations
       id: scan
@@ -65,7 +65,7 @@ runs:
         if [ -n "${{ inputs.fail-on }}" ]; then
           args+=(--fail-on "${{ inputs.fail-on }}")
         fi
-        uvx foretop-ebb==0.1.2 "${args[@]}"
+        uvx foretop-ebb==0.3.0 "${args[@]}"
         echo "exit-code=$?" >> "$GITHUB_OUTPUT"
 
     - name: Render PR comment body
@@ -76,7 +76,7 @@ runs:
         if [ -n "${{ inputs.registry-dir }}" ]; then
           args+=(--registry-dir "${{ inputs.registry-dir }}")
         fi
-        uvx foretop-ebb==0.1.2 "${args[@]}" > ebb-comment-body.md
+        uvx foretop-ebb==0.3.0 "${args[@]}" > ebb-comment-body.md
 
     # Find-and-edit by an HTML marker, never post a second comment on repeat pushes
     # (CLAUDE_CODE_PLAN.md Session 8's explicit requirement) — see scripts/upsert_pr_comment.sh.

@@ -103,3 +103,28 @@ class Finding(BaseModel):
                 "evidence must never be empty — no evidence, no finding (SUITE_ARCHITECTURE.md §3)"
             )
         return value
+
+
+def parse_locator(locator: str | None) -> tuple[int | None, int | None]:
+    """Split an evidence locator into `(line, column)`.
+
+    `locator` is a free-form string because products locate things differently — a line, a JSON
+    pointer, a route name. For the products that report a position, the shape is `"line"` or
+    `"line:column"`, and this is the one place that knows it.
+
+    Written when `ebb` started reporting a column: line alone does not locate a match on a
+    6,660-character line holding the same model id forty-six times. Consumers that only want the
+    line keep working by ignoring the second element, and the two that parsed the string with a
+    bare `int()` now go through here instead of each inventing the rule.
+    """
+    if not locator:
+        return None, None
+    line, _, column = locator.partition(":")
+    try:
+        parsed_line = int(line)
+    except ValueError:
+        return None, None
+    try:
+        return parsed_line, int(column) if column else None
+    except ValueError:
+        return parsed_line, None

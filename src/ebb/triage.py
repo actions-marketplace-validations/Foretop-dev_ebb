@@ -15,6 +15,7 @@ exactly the fragility this redesign replaces.
 from collections import defaultdict
 from pathlib import Path
 
+from keel.finding import parse_locator
 from keel.triage import IssueGroup, Lane, OccurrenceRef, TriageResult, make_fingerprint
 
 from ebb.finding import Confidence, Finding, ProductCode, Verdict
@@ -47,6 +48,24 @@ def _resolve_provider_and_replacement(finding: Finding, registry: Registry) -> t
         return "unknown", "-"
     entry = resolution.entry
     return entry.provider.value, entry.replacement_id or "-"
+
+
+def _provenance(finding: Finding, registry: Registry) -> dict[str, str]:
+    """Where this retirement date came from, and when a human last checked it.
+
+    Both are hard requirements on every registry entry already (the loader refuses a record
+    missing either), but neither reached the hosted issue page: a reader saw "retires
+    2026-10-23" with no way to check the claim. A date whose origin cannot be verified is an
+    assertion, not evidence, and this product's whole argument is that it does not assert.
+    """
+    resolution = resolve(finding.subject, registry)
+    if not isinstance(resolution, Resolved):
+        return {}
+    entry = resolution.entry
+    provenance = {"source_url": entry.source_url}
+    if entry.verified_at:
+        provenance["verified_at"] = entry.verified_at.isoformat()
+    return provenance
 
 
 def _occurrence_ref(finding: Finding, usage_role: UsageRole) -> OccurrenceRef:
@@ -131,7 +150,7 @@ def build_triage(findings: list[Finding], *, registry: Registry, repo_root: Path
                 *classify_usage_role(
                     repo_root=repo_root,
                     source_uri=finding.evidence[0].source_uri,
-                    line=int(finding.evidence[0].locator or 0),
+                    line=parse_locator(finding.evidence[0].locator)[0] or 0,
                     matched_text=finding.evidence[0].excerpt or "",
                 ),
             )
@@ -145,6 +164,7 @@ def build_triage(findings: list[Finding], *, registry: Registry, repo_root: Path
         attributes = {"provider": provider}
         if replacement_id != "-":
             attributes["replacement_id"] = replacement_id
+        attributes.update(_provenance(first, registry))
         if confidence is not None:
             attributes["usage_role_confidence"] = confidence.value
 
